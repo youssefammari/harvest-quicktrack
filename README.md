@@ -8,14 +8,17 @@ A compact Windows widget for tracking time in Harvest. This independent client i
 
 ## Windows downloads
 
+**Already on 1.2?** [Download the offline updater](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrack-Update-1.2-to-1.3.exe) · [Upgrade instructions](#upgrade-from-12)
+
 [Portable EXE](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/HarvestQuickTrack-1.3.0.exe) · [MSI installer](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrackSetup.msi)
 
-Both Windows x64 downloads are unsigned. The portable file is named `HarvestQuickTrack-1.3.0.exe`. Local builds use `HarvestQuickTrack.exe`.
+The Windows x64 downloads are unsigned. The portable file is named `HarvestQuickTrack-1.3.0.exe`. Local builds use `HarvestQuickTrack.exe`.
 
 | File | SHA-256 |
 | --- | --- |
 | EXE | `0B3D6D9425A9DE1C9D50507367CA1E7F760708E339DE2AD4DA91FAA10FDDAA76` |
 | MSI | `F6526AB60DFF166D1C774C9DFA8CBD27D7A4D6E33DAACE2953857DD239EE469C` |
+| Updater | `D94159D8663267E988750CC6C89CD2FE065C44D6F0224AF485EE2ECCDA2CB46C` |
 
 ## Outlook calendar in 1.3
 
@@ -90,5 +93,20 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-To update the portable version, exit the old tray app and launch the new executable. Reapply the Windows startup preference if the executable path changed. For an existing MSI installation, exit and uninstall the older version before installing 1.3. Keep your saved credentials and workspace when upgrading.
+## Upgrade from 1.2
+
+1. Save any unfinished edits and exit QuickTrack from the tray. Keep the original 1.2 application installed. Do not disconnect the Harvest account.
+2. Run **QuickTrack-Update-1.2-to-1.3.exe**. For portable installations, put the updater next to your old EXE or use **Browse** to choose it.
+3. Check the selected path and click **Update to 1.3**. Reopen QuickTrack from the same shortcut or location after success. If Windows Installer asks for a restart, restart first.
+
+The unsigned offline updater accepts only the exact 1.2 executable for this edition. It never reads the Harvest token, calendar or time cache. It checks for the running app and refuses a mismatched build. It keeps the portable filename even if it includes “1.2”, so existing shortcuts and startup settings still point to it. Check for **Calendar** in the expanded tracker to identify version 1.3.
+
+Portable updates save a uniquely named `.bak` next to the original and automatically restore it if file verification fails. To roll back manually, exit QuickTrack, move the 1.3 executable aside, then rename the backup to the old executable name. Avoid running 1.2 on a workspace with pending 1.3 calendar entries.
+
+For the original per-user MSI installation the updater uses Windows Installer's in-place reinstall and checks the installed version and binary after success. Its repair source stays in `%LOCALAPPDATA%\QuickTrack Updates\1.3.0`. Portable rollback was tested on copies of the original application. The MSI payload and command were verified without upgrading a live installation.
+
+### Build the updater
+
+Run `.\build.ps1` and then `.\build-updater.ps1` in Windows PowerShell. The second script embeds both artifacts from dist and runs packaging checks. Pass `-Original 'path\to\original-1.2.exe'` for replacement and rollback tests on disposable copies. Only a matching original release binary is accepted.
+
 
