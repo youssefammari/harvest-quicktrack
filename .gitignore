@@ -1,0 +1,16 @@
+/dist/
+/package/
+/test-cache/
+/*.png
+*.exe
+*.msi
+*.log
+*.xlsx
+*.bin
+*.tmp
+*.zip
+*.pdb
+*.user
+.env*
+.vs/
+test-results.txt
