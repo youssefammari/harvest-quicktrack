@@ -1,0 +1,32 @@
+# Harvest API v2 integration
+
+## Authentication and identity
+
+The setup wizard uses a [Harvest personal access token](https://help.getharvest.com/api-v2/authentication-api/authentication/authentication/) and numeric account ID. Automatic lookup calls https://id.getharvest.com/api/v2/accounts with the bearer token and no account header. It filters for Harvest accounts. The timesheet HTTPS origin is https://api.harvestapp.com/v2/. Authorization uses the Bearer scheme. Requests also send Harvest-Account-Id and a QuickTrack User-Agent. Redirects and cookies are disabled. No token is included in URLs, logs or the workspace. Saving a new token follows identity and assignment checks.
+
+- [GET company](https://help.getharvest.com/api-v2/company-api/company/company/) reads the company domain, week_start_day and wants_timestamp_timers. For a 403 or 404 the client checks the account ID against Harvest ID. Member settings are then editable in Preferences.
+- [GET users/me](https://help.getharvest.com/api-v2/users-api/users/users/) identifies the authenticated user. Cached changes are bound to this user. A different profile requires disconnecting first.
+- [GET users/me/project_assignments](https://help.getharvest.com/api-v2/users-api/users/project-assignments/) requests active assignments and filters active task links. The menu pairs each client and project with its tasks. Assignments refresh every 20 minutes and on explicit Sync.
+- [GET time_entries](https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/) is scoped to user_id. A rolling 15-calendar-day range covers recent tasks, today and week-to-date. A separate is_running=true query includes older running timers. Pagination follows next_page on the same host.
+
+## Writes
+
+POST time_entries sends project_id, task_id, spent_date and notes. For a new running timer the app omits duration and end time. For manual or completed work it includes hours or started_time and ended_time according to company settings. Starting again creates a new session. Switching stops the current timer before starting a different assignment.
+
+PATCH time_entries/{id}/stop stops the active timer. An offline stop can require a second PATCH to time_entries/{id} to reconcile hours or ended_time. Edits use the same resource with project, task, date, notes and duration or interval. DELETE time_entries/{id} follows explicit user confirmation. GET time_entries/{id} checks updated_at before mutating an existing record.
+
+## Delivery semantics
+
+The client persists pending actions before transmission. On creation it checks for running timers or matching completed entries, including previous dates. Each write is marked sent before HTTP dispatch. On success the journal is updated and a snapshot is fetched. A failure before dispatch can retry. Uncertain delivery blocks replay until manual review. Serial execution and duplicate comparisons reduce risk but cannot guarantee exactly-once delivery across independent devices.
+
+Requests time out after 15 seconds. A 401 prompts credential replacement, 403 indicates access restrictions, 422 calls for data review and 429 delays requests using Retry-After seconds or a two-minute fallback. Network and service errors retain local state. Response bodies are excluded from diagnostic logs.
+
+## Verification scope
+
+Tests.cs uses a custom HttpMessageHandler to exercise the real HTTP client, request bodies, pagination and synchronization logic. No live API is called in test or preview mode. For a controlled acceptance run, compare account totals, check timer visibility on another authorized client, verify stop and edit, then confirm deletion only for an authorized disposable record. Repeat offline, restart the app and confirm a single uploaded entry after reconnection.
+
+
+
+## Project reports
+
+Reports use GET time_entries scoped to the verified user. The inclusive range is the union of the selected calendar month and week, capped at today. Each page is fetched before replacing the encrypted snapshot. ProjectReport removes repeated entry IDs, separates projects by ID, and snapshots active timers at a single instant. Reports.cs contains the view, data model and aggregation. ExcelExport.cs generates a four-sheet XLSX archive with typed detail cells and cached Excel formulas, using the framework compression library.

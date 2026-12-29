@@ -1,0 +1,201 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Harvest QuickTrack" Width="432" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen">
+<Window.Resources>
+<SolidColorBrush x:Key="Base" Color="#101012"/>
+<SolidColorBrush x:Key="Surface" Color="#232327"/>
+<SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
+<SolidColorBrush x:Key="Muted" Color="#ADADB6"/>
+<SolidColorBrush x:Key="Accent" Color="#FF7900"/>
+<Style TargetType="Button">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Surface}"/>
+<Setter Property="Padding" Value="12,7"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+<Border x:Name="box" CornerRadius="20" Padding="{TemplateBinding Padding}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Background="{TemplateBinding Background}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".77"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".54"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".45"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#FF7900"/><Setter TargetName="box" Property="BorderThickness" Value="1"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="TextBox"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+<Border Name="Field" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{DynamicResource Edge}"><ScrollViewer Name="PART_ContentHost"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="#FF7900"/><Setter Property="Padding" Value="9,7"/><Setter Property="BorderThickness" Value="0"/></Style>
+<Style TargetType="ComboBox">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="MaxDropDownHeight" Value="265"/>
+<Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="10,7"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+<Border x:Name="item" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="{DynamicResource Surface}"/></Trigger>
+<Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+</Style></Setter.Value></Setter>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+<Grid>
+<ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+<ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+<Border x:Name="shell" CornerRadius="11" Background="{DynamicResource Surface}" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Height="36">
+<Path Stroke="{DynamicResource Muted}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" Data="M0,4 L4,0 L8,4 M0,8 L4,12 L8,8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shell" Property="BorderBrush" Value="{DynamicResource Muted}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></ToggleButton.Template>
+</ToggleButton>
+<ContentPresenter IsHitTestVisible="False" Margin="11,0,36,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ClipToBounds="True"/>
+<Popup Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
+<Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxWidth="600" MaxHeight="{TemplateBinding MaxDropDownHeight}" CornerRadius="9" Padding="4" BorderThickness="1" BorderBrush="{DynamicResource Surface}" Background="{DynamicResource Base}">
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+</Border></Popup>
+</Grid>
+</ControlTemplate></Setter.Value></Setter>
+</Style>
+
+<Style TargetType="CheckBox">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,5"/><Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+<DockPanel Background="Transparent"><Border DockPanel.Dock="Right" Name="Switch" Width="37" Height="22" CornerRadius="11" Background="{DynamicResource Track}" Padding="2">
+<Ellipse Name="Thumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left"><Ellipse.Effect><DropShadowEffect ShadowDepth="1" Opacity=".26" BlurRadius="3"/></Ellipse.Effect></Ellipse></Border>
+<ContentPresenter VerticalAlignment="Center"/></DockPanel>
+<ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="#30C969"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ProgressBar">
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+<Grid><Border Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/><Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" CornerRadius="4"/></Grid>
+</ControlTemplate></Setter.Value></Setter></Style>
+<LinearGradientBrush x:Key="Tangerine" StartPoint="0,0" EndPoint="0.3,1"><GradientStop Color="#FFA345" Offset="0"/><GradientStop Color="#FF7900" Offset=".6"/><GradientStop Color="#FA6A06" Offset="1"/></LinearGradientBrush>
+<LinearGradientBrush x:Key="Rim" StartPoint=".2,0" EndPoint=".78,1"><GradientStop Color="#DDFFFFFF" Offset="0"/><GradientStop Color="#28FFFFFF" Offset=".52"/><GradientStop Color="#80FFFFFF" Offset="1"/></LinearGradientBrush>
+<Style x:Key="flat" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+<Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="7,6"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="Hit" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hit" Property="Background" Value="{DynamicResource Surface}"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style x:Key="light" TargetType="Button">
+<Setter Property="Cursor" Value="Hand"/><Setter Property="Width" Value="19"/><Setter Property="Height" Value="25"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Grid Background="Transparent"><Ellipse Fill="{TemplateBinding Background}" Height="12" Width="12" Stroke="#24000000" StrokeThickness=".6"/><TextBlock Name="Glyph" Foreground="#9A000000" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Opacity="0" Text="{TemplateBinding Content}"/></Grid>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glyph" Property="Opacity" Value="1"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="Border" x:Key="card"><Setter Property="CornerRadius" Value="17"/><Setter Property="Background" Value="{DynamicResource Pane}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="12"/></Style>
+<Style x:Key="label" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Margin" Value="0,10,0,5"/><Setter Property="FontSize" Value="12"/></Style>
+<Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Tangerine}"/><Setter Property="Foreground" Value="#251508"/><Setter Property="Padding" Value="14,10"/></Style>
+<Style TargetType="Slider">
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+<Grid Height="24" Background="Transparent">
+<Border Background="{DynamicResource Track}" Height="5" CornerRadius="3" Margin="5,0"/>
+<Track Name="PART_Track" Height="20">
+<Track.DecreaseRepeatButton><RepeatButton Focusable="False" Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"><Border Background="{StaticResource Tangerine}" Height="5" CornerRadius="3" Margin="0,0,-7,0"/></Border></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+<Track.Thumb><Thumb Width="20" Height="20" Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb">
+<Ellipse Fill="White" Stroke="#20000000"><Ellipse.Effect><DropShadowEffect Opacity=".32" BlurRadius="5" ShadowDepth="1"/></Ellipse.Effect></Ellipse>
+</ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+<Track.IncreaseRepeatButton><RepeatButton Focusable="False" Command="Slider.IncreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+</Track>
+</Grid>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="DatePicker">
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DatePicker">
+<Grid Name="PART_Root"><Border CornerRadius="14" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Padding="7,1,3,1">
+<DockPanel>
+<Button Name="PART_Button" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Style="{StaticResource flat}" Content="&#xE787;" Foreground="{DynamicResource Ink}" ToolTip="Choose date"/>
+
+<DatePickerTextBox Name="PART_TextBox" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}"><DatePickerTextBox.Template><ControlTemplate TargetType="DatePickerTextBox"><ScrollViewer Name="PART_ContentHost" VerticalAlignment="Center" Margin="5,0"/></ControlTemplate></DatePickerTextBox.Template></DatePickerTextBox>
+</DockPanel></Border><Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False"/></Grid>
+</ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<Border Name="Glass" Background="{DynamicResource GlassTint}" BorderBrush="{StaticResource Rim}" BorderThickness="1" CornerRadius="25" Padding="15,10,15,15">
+<StackPanel>
+<Grid Name="Grip" Background="Transparent" Margin="2,0,2,10">
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+<Button Name="ExitDot" Style="{StaticResource light}" Background="#FF6059" Content="×" ToolTip="Exit QuickTrack"/>
+<Button Name="HideBtn" Style="{StaticResource light}" Background="#FFBD44" Content="−" ToolTip="Hide in tray"/>
+<Button Name="ZoomDot" Style="{StaticResource light}" Background="#2BCD55" Content="+" ToolTip="Toggle compact mode"/>
+<TextBlock Name="State" FontSize="11" Foreground="{DynamicResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+</StackPanel>
+<TextBlock Text="QuickTrack" FontWeight="SemiBold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+<StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+<Button Name="Pin" Style="{StaticResource flat}" Content="&#xE718;" ToolTip="Always on top" FontFamily="Segoe MDL2 Assets"/>
+<Button Name="Prefs" Style="{StaticResource flat}" Content="&#xE713;" ToolTip="Preferences" FontFamily="Segoe MDL2 Assets"/>
+<Button Name="Expand" Style="{StaticResource flat}" Content="&#xE70E;" ToolTip="Toggle details" FontFamily="Segoe MDL2 Assets"/>
+</StackPanel>
+</Grid>
+<TextBlock Name="Notice" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" Margin="0,0,0,10"/>
+<StackPanel Name="Account">
+<StackPanel Margin="8,4,8,0">
+<Border Background="{StaticResource Tangerine}" Width="58" Height="58" CornerRadius="17" BorderBrush="{StaticResource Rim}" BorderThickness="1" Margin="0,0,0,12">
+<Grid><Ellipse Stroke="White" StrokeThickness="3" Width="32" Height="32"/><Path Stroke="White" StrokeThickness="3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M28,18 L28,28 L35,32"/></Grid></Border>
+<TextBlock Text="Connect to Harvest" HorizontalAlignment="Center" FontSize="25" FontWeight="SemiBold"/>
+<TextBlock Text="Sign in with your personal access token" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,3,0,17"/>
+<Border Style="{StaticResource card}"><StackPanel>
+<TextBlock TextWrapping="Wrap" Text="Create a personal access token in Harvest, then paste it here to find your account."/>
+<Button Name="Portal" Content="Open Harvest developer settings  ↗" Margin="0,10,0,4"/>
+<TextBlock Style="{StaticResource label}" Text="Account ID   ·   Leave blank for automatic lookup"/><TextBox Name="AccountId"/>
+<TextBlock Style="{StaticResource label}" Text="Personal access token"/><Border Background="{DynamicResource Surface}" CornerRadius="10" BorderBrush="{DynamicResource Edge}" BorderThickness="1"><PasswordBox Name="Token" Padding="9,7" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0"/></Border>
+<TextBlock Style="{StaticResource label}" TextWrapping="Wrap" Text="Saved in Windows Credential Manager after verification."/>
+</StackPanel></Border>
+<Button Name="Connect" Content="Verify and connect" Style="{StaticResource primary}" Margin="0,14,0,0"/>
+<Button Name="DemoReports" Content="Preview reports with sample data" Style="{StaticResource flat}" Margin="0,6,0,0"/>
+</StackPanel>
+<Button Name="Back" Content="Back" Margin="0,6,0,0"/>
+</StackPanel>
+<StackPanel Name="MainPanel" Visibility="Collapsed">
+<Border Style="{StaticResource card}" CornerRadius="19" Padding="14,12,11,12">
+<DockPanel>
+<Button DockPanel.Dock="Right" Name="Play" Style="{StaticResource primary}" Width="46" Height="46" Padding="0" FontFamily="Segoe MDL2 Assets" FontSize="19" Content="&#xE768;">
+<Button.Template><ControlTemplate TargetType="Button"><Grid>
+<Ellipse Name="Orb" Fill="{StaticResource Tangerine}" Stroke="{StaticResource Rim}" StrokeThickness="1"><Ellipse.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="#FF7800" Opacity=".28"/></Ellipse.Effect></Ellipse>
+<Path Name="Symbol" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0,0,0" Data="M0,1 Q0,-1 2,0 L15,8 Q17,9 15,10 L2,18 Q0,19 0,17 Z"/>
+</Grid>
+<ControlTemplate.Triggers>
+<Trigger Property="Content" Value="&#xE71A;"><Setter TargetName="Symbol" Property="Margin" Value="0"/><Setter TargetName="Symbol" Property="Data" Value="M3,0 H13 Q16,0 16,3 V13 Q16,16 13,16 H3 Q0,16 0,13 V3 Q0,0 3,0 Z"/><Setter TargetName="Orb" Property="Fill" Value="#FA514A"/></Trigger>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Orb" Property="Opacity" Value=".83"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".65"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+<TextBlock Name="Clock" DockPanel.Dock="Right" Text="00:00:00" FontSize="26" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="7,0,13,0"/>
+<StackPanel VerticalAlignment="Center"><TextBlock Name="Project" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Name="Activity" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/></StackPanel>
+</DockPanel></Border>
+<ScrollViewer Name="Details" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="580">
+<StackPanel Margin="0,13,0,0">
+<DockPanel Margin="5,0"><TextBlock Name="Week" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}"/><TextBlock Name="Today" FontWeight="SemiBold"/></DockPanel>
+<ProgressBar Name="Progress" Height="6" BorderThickness="0" Margin="5,8,5,15" Background="{DynamicResource Track}" Foreground="{StaticResource Tangerine}"/>
+<DockPanel Margin="0,0,0,10"><Button Name="Star" DockPanel.Dock="Right" Content="☆" FontSize="18" Width="36" Padding="0" Margin="7,0,0,0" ToolTip="Favorite this project and task"/><ComboBox Name="Quick" ToolTip="Start any assigned task or switch the running timer"/></DockPanel>
+<Border Style="{StaticResource card}" Padding="11,7"><StackPanel>
+<DockPanel><TextBlock Text="Project" Width="73" VerticalAlignment="Center" FontWeight="SemiBold"/><ComboBox Name="Projects" ToolTip="Client and project"/></DockPanel>
+<DockPanel Margin="0,6"><TextBlock Text="Task" Width="73" VerticalAlignment="Center" FontWeight="SemiBold"/><ComboBox Name="Tasks"/></DockPanel>
+<DockPanel><TextBlock Text="Notes" Width="73" VerticalAlignment="Center" FontWeight="SemiBold"/><Grid><TextBox Name="Notes" MaxLength="5000" MinHeight="36" VerticalContentAlignment="Center"/><TextBlock Text="Describe your activity" Margin="11,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False">
+<TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Notes}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid></DockPanel>
+</StackPanel></Border>
+<DockPanel Margin="0,11,0,0"><Button Name="Manual" DockPanel.Dock="Right" Margin="8,0,0,0" Width="121" Content="+  Add time"/><Button Name="Go" Style="{StaticResource primary}" Content="Start timer"/></DockPanel>
+<StackPanel Name="Editor" Visibility="Collapsed">
+<TextBlock Name="Hint" Style="{StaticResource label}"/>
+<DockPanel><DatePicker Name="Day" Width="152" Margin="0,0,8,0" Foreground="Black"/><TextBox Name="Amount"/></DockPanel>
+<DockPanel Margin="0,9,0,0"><Button Name="Cancel" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Cancel"/><Button Name="Save" Content="Save entry" Style="{StaticResource primary}"/></DockPanel>
+</StackPanel>
+<DockPanel Margin="0,15,0,6"><Button DockPanel.Dock="Right" Name="Refresh" Style="{StaticResource flat}" Content="↻   Sync" Padding="9,4" FontSize="12"/><Button Name="Reports" Style="{StaticResource flat}" DockPanel.Dock="Right" Content="Reports" Margin="0,0,6,0" Padding="12,4" FontSize="12" Foreground="{DynamicResource Accent}"/><TextBlock Text="Today’s entries" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+<Border Style="{StaticResource card}" Padding="11,4"><StackPanel Name="Rows"/></Border>
+</StackPanel>
+</ScrollViewer>
+</StackPanel>
+<StackPanel Name="ReportPanel" Visibility="Collapsed">
+<DockPanel><Button Name="ReportBack" DockPanel.Dock="Right" Content="←  Back"/><TextBlock Text="Project hours" FontSize="23" FontWeight="SemiBold"/></DockPanel>
+<DockPanel Margin="0,14,0,11">
+<Button Name="ReportLoad" DockPanel.Dock="Right" Content="Refresh" Margin="6,0,0,0"/>
+<Button Name="ReportToday" DockPanel.Dock="Right" Content="Today" Margin="6,0,0,0"/>
+<DatePicker Name="ReportDate" Foreground="Black" VerticalContentAlignment="Center"/>
+</DockPanel>
+<Border Background="{DynamicResource Pane}" CornerRadius="19" Padding="3"><UniformGrid Rows="1"><Button Name="Daily" Content="Day"/><Button Name="Weekly" Content="Week" Margin="5,0"/><Button Name="Monthly" Content="Month"/></UniformGrid></Border>
+<Border Background="{DynamicResource Surface}" CornerRadius="12" Margin="0,12,0,9" Padding="13,10">
+<DockPanel><TextBlock DockPanel.Dock="Right" Name="GrandTime" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" FontSize="26" VerticalAlignment="Center"/>
+<StackPanel><TextBlock Name="RangeTitle" FontWeight="SemiBold"/><TextBlock Name="ProjectCount" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel></DockPanel>
+</Border>
+<ScrollViewer Name="ReportScroll" MaxHeight="230" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="ProjectRows"/></ScrollViewer>
+<TextBlock Name="ReportStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
+<Button Name="Export" Content="Download Excel report  ↓" Style="{StaticResource primary}" Margin="0,6,0,0"/>
+<TextBlock Text="Includes day, week, month and individual entries" HorizontalAlignment="Center" Style="{StaticResource label}"/>
+</StackPanel>
+<StackPanel Name="Settings" Visibility="Collapsed">
+<TextBlock Text="Preferences" FontWeight="SemiBold" FontSize="22" Margin="3,0,0,9"/><Border Style="{StaticResource card}"><StackPanel>
+<CheckBox Name="Light" Content="Light theme"/><CheckBox Name="Auto" Content="Start when I sign in to Windows"/><CheckBox Name="Alerts" Content="Remind me every 2 hours while tracking"/>
+<DockPanel Margin="0,9,0,0"><TextBlock Name="TransparencyValue" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}"/><TextBlock Text="Window transparency"/></DockPanel>
+<Slider Name="Transparency" Minimum="0" Maximum="50" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,6,0,0"/>
+</StackPanel></Border>
+<StackPanel Name="MemberOptions" Visibility="Collapsed">
+<CheckBox Name="Intervals" Content="Harvest uses start and end times"/>
+<TextBlock Style="{StaticResource label}" Text="First day of the Harvest week"/>
+<ComboBox Name="FirstDay"/>
+</StackPanel>
+<TextBlock Style="{StaticResource label}" Text="Daily goal in hours"/><TextBox Name="Target"/>
+<TextBlock Text="Ctrl + Alt + H    Show or hide&#10;Ctrl + Alt + T    Start or stop" Margin="0,14"/>
+<Button Name="Apply" Style="{StaticResource primary}" Content="Save preferences"/>
+<Button Name="Relink" Content="Replace Harvest credentials" Margin="0,8,0,0"/>
+<Button Name="Logout" Content="Disconnect and clear cached data" Margin="0,8,0,0"/>
+<Button Name="Quit" Style="{StaticResource flat}" Content="Exit QuickTrack" Margin="0,8,0,0"/>
+</StackPanel>
+</StackPanel></Border></Window>
