@@ -73,6 +73,24 @@ partial class Desktop {
         s.Light=true;Theme();Page("Account");Snapshot("wizard.png");
     }
     void SaveSample(){ExcelExport.Save(report,"sample.xlsx");}
+    public void CheckCalendarUi(){
+        OpenCalendar();
+        Tests.Assert(meetings.Count==3,"today event list");
+        Snapshot("calendar.png");
+        SwitchRange("Custom");
+        calFrom.SelectedDate=DateTime.Today.AddDays(-2);
+        calThrough.SelectedDate=DateTime.Today.AddDays(-1);
+        LoadCalendar().GetAwaiter().GetResult();
+        Tests.Assert(meetings.Count==6,"inclusive custom range");
+        SelectAppointment(meetings[1]);
+        calProjects.SelectedIndex=1;calTasks.SelectedIndex=0;
+        Tests.Assert(calTasks.SelectedItem!=null && Box("CalAmount").Text=="60","select project, task and duration");
+        Snapshot("assign.png");
+        SaveAppointment().GetAwaiter().GetResult();
+        Tests.Assert(s.Entries.Last().spent_date==Workspace.Date(DateTime.Today.AddDays(-2)) && s.Entries.Last().hours==1,"event submitted on occurrence date");
+        SelectAppointment(meetings[1]);Tests.Assert(!B("CalSave").IsEnabled,"already added event disabled");
+        Home();Tests.Assert(meetings.Count==0 && L("CalBy").Text=="","clear calendar on return");
+    }
 }
 class Tests {
     public static void Assert(bool pass,string title){if(!pass)throw new Exception(title);Console.WriteLine("PASS "+title);}
@@ -80,10 +98,65 @@ class Tests {
         try{
             Store.Root=Path.GetFullPath("test-cache");
             CheckReport();
+            CheckCalendar().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
-            new Application();new Desktop(true).CheckUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
+            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckCalendarUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
             return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
+    }
+    static async Task CheckCalendar(){
+        var s=new Workspace{First=DayOfWeek.Sunday};
+        var date=new DateTime(2024,2,29);
+        var range=CalendarRange.Make("Month",s,date);
+        Assert(range.From.Day==1 && range.Until==new DateTime(2024,3,1),"calendar leap month");
+        Assert(CalendarRange.Make("Week",s,date).From==new DateTime(2024,2,25),"calendar week preference");
+        try{CalendarRange.Make("Custom",s,date,date,date.AddDays(-1));throw new Exception("reversed range");}catch(Problem){Assert(true,"invalid dates rejected");}
+        // Keep the actual filter, sorting, expansion and JSON conversion. Substitute only the Outlook COM source.
+        var script=OutlookReader.Script();
+        var start=script.IndexOf("$Outlook = New-Object",StringComparison.Ordinal);
+        var end=script.IndexOf("$Items.Sort",StringComparison.Ordinal);
+        if(start<0||end<start)throw new Exception("No mock seam");
+        script=script.Substring(0,start)+@"
+        $Items = [pscustomobject]@{IncludeRecurrences=$false;Sorted=$false}
+        $Items|Add-Member ScriptMethod Sort {param($key) $this.Sorted=($key -eq '[Start]')}
+        $Items|Add-Member ScriptMethod Restrict {
+            param($query)
+            if(!$this.Sorted -or !$this.IncludeRecurrences -or !$query.StartsWith('[Start] < ') -or !$query.Contains('AND [End] > ')){throw 'filter'}
+            foreach($a in @($Start.AddMinutes(-45),$Start.AddHours(9),$Start.AddDays(7).AddHours(9),$End)){
+                [pscustomobject]@{Subject='Café & test';Organizer='Private organizer';Start=$a;End=$a.AddMinutes(45);Duration=45;EntryID='series';AllDayEvent=$false;MeetingStatus=0}
+            }
+        }
+        "+script.Substring(end);
+        var items=OutlookReader.Read(range,script);
+        Assert(items.Count==2 && items[0].Subject=="Café & test" && items[1].Organizer=="Private organizer","PowerShell JSON, recurrence and exclusive boundaries");
+        var p=new Pick{P=new Named{id=7,name="Example"},T=new Named{id=8,name="Example task"}};s.Picks.Add(p);
+        var ev=items.First();
+        var c=ev.Assign(s,p,ev.Begin.Date,"Reviewed note",ev.Prefill(ev.Begin.Date,false));
+        Assert(c.Day=="2024-02-01" && c.Hours==.75 && c.CalendarKey!=items.Last().Key(items.Last().Begin),"recurrence identity and minutes");
+        var multi=new Appointment{Start="2024-01-31T23:30:00",End="2024-02-01T02:00:00",Minutes=150};
+        Assert(multi.Prefill(multi.Begin.Date,false)=="30" && multi.Prefill(multi.LastDay,false)=="120","overnight day split");
+        multi.AllDay=true;Assert(multi.Prefill(multi.Begin.Date,false)=="","all-day work requires explicit hours");
+        s.Queue.Add(c);
+        try{ev.Assign(s,p,ev.Begin.Date,"Other","12");throw new Exception("duplicate");}catch(Problem){Assert(true,"queued occurrence protected");}
+        var f=new Fake();using(var api=new Harvest("42",Guid.NewGuid().ToString(),f)){
+            api.User=123;
+            f.Respond=(req,b)=>{
+                if(req.Method==HttpMethod.Get){
+                    Assert(req.RequestUri.Query.Contains("from=2024-02-01&to=2024-02-01"),"check event date before POST");
+                    return @"{""time_entries"":[]}";
+                }
+                Assert(req.Method==HttpMethod.Post && b.Contains("2024-02-01") && b.Contains("0.75") && b.Contains("Reviewed note") && !b.Contains("organizer") && !b.Contains("Café") && !b.Contains(c.CalendarKey),"event POST contains only reviewed data");
+                return Store.Json.Serialize(new Entry{id=701,project=p.P,task=p.T,spent_date=c.Day,hours=c.Hours});
+            };
+            await new Sync(s,api,()=>Store.Save(s)).Flush();
+            Assert(Store.Load().Imported[c.CalendarKey]==701,"import receipt persisted");
+            s.RecordImport(new Change{Kind="delete",Id=701},null);
+            Assert(s.Imported.Count==0,"confirmed deletion permits reimport");
+            s.Stamps=true;
+            var stamp=ev.Assign(s,p,ev.Begin.Date,"Meeting",ev.Prefill(ev.Begin.Date,true));
+            f.Respond=(req,b)=>{Assert(b.Contains("09:00") && b.Contains("09:45") && !b.Contains("hours"),"calendar timestamp account");return "{}";};
+            await api.Write(stamp,true);
+        }
     }
     static void CheckReport(){
         var s=new Workspace();var d=new DateTime(2026,1,1);

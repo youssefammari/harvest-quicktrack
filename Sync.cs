@@ -12,6 +12,7 @@ class Pick {
     public override string ToString(){return T.name;}
 }
 class Change {
+    public string CalendarKey;
     public string Kind,Day,Notes,From,To,Version,Reason;
     public long P,T,Id;
     public double Hours;
@@ -25,6 +26,12 @@ class Change {
     }
 }
 class Workspace {
+    public Dictionary<string,long> Imported=new Dictionary<string,long>();
+    public void RecordImport(Change change,Entry result){
+        if(change.Kind=="delete"){
+            foreach(var key in Imported.Where(x=>x.Value==change.Id).Select(x=>x.Key).ToList())Imported.Remove(key);
+        }else if(change.CalendarKey!=null && result!=null && result.id>0)Imported[change.CalendarKey]=result.id;
+    }
     public long User;
     public int Transparency=24;
     public bool Light,Alerts,Stamps;
@@ -117,6 +124,7 @@ class Sync {
                 }
                 c.Sent=true; save();
                 var result=await api.Write(c,s.Stamps);
+                s.RecordImport(c,result);
                 if(c.Kind=="start")s.Local=null;
                 s.Entries.RemoveAll(e=>e.id==c.Id);
                 if(result!=null)s.Entries.Insert(0,result);

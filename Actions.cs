@@ -162,7 +162,7 @@ partial class Desktop {
     async Task Delete(Entry e){
         if(!Confirm("Delete "+Duration(e.hours)+" from "+e.project.name+" / "+e.task.name+" on "+e.spent_date+"?"))return;
         if(editing==e)Cancel();
-        if(preview){s.Entries.Remove(e);return;}
+        if(preview){s.Entries.Remove(e);s.RecordImport(new Change{Id=e.id,Kind="delete"},null);return;}
         s.Queue.Add(new Change{Kind="delete",Day=e.spent_date,Id=e.id,Version=e.updated_at,P=e.project.id,T=e.task.id,Hours=e.hours});
         Persist();await Refresh(false);
     }

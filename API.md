@@ -30,3 +30,9 @@ Tests.cs uses a custom HttpMessageHandler to exercise the real HTTP client, requ
 ## Project reports
 
 Reports use GET time_entries scoped to the verified user. The inclusive range is the union of the selected calendar month and week, capped at today. Each page is fetched before replacing the encrypted snapshot. ProjectReport removes repeated entry IDs, separates projects by ID, and snapshots active timers at a single instant. Reports.cs contains the view, data model and aggregation. ExcelExport.cs generates a four-sheet XLSX archive with typed detail cells and cached Excel formulas, using the framework compression library.
+
+## Calendar time entries
+
+OutlookCalendar.ps1 runs as an embedded resource in a short-lived Windows PowerShell STA. It sorts the default Outlook calendar by Start, expands recurring appointments and restricts results to those overlapping the requested half-open date range. The inclusive end date in the UI is converted to the next midnight. Calendar.cs parses JSON, prepares a per-date change and computes a local fingerprint for the occurrence and work date. CalendarView.cs handles selection and submission. No Graph or Exchange credentials are collected.
+
+The Calendar button reads only. The explicit save action uses the same personal time entry endpoint, journal, duplicate preflight and uncertainty handling as manual registration. The organizer, appointment ID and local fingerprint are excluded from the HTTP payload. Tests replace only the COM collection in the embedded script and use mocked HTTP responses.

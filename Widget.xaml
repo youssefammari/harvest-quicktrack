@@ -123,6 +123,7 @@
 </StackPanel></Border>
 <Button Name="Connect" Content="Verify and connect" Style="{StaticResource primary}" Margin="0,14,0,0"/>
 <Button Name="DemoReports" Content="Preview reports with sample data" Style="{StaticResource flat}" Margin="0,6,0,0"/>
+<Button Name="CalendarSetup" Content="View Outlook calendar" Style="{StaticResource flat}"/>
 </StackPanel>
 <Button Name="Back" Content="Back" Margin="0,6,0,0"/>
 </StackPanel>
@@ -158,10 +159,46 @@
 <DockPanel><DatePicker Name="Day" Width="152" Margin="0,0,8,0" Foreground="Black"/><TextBox Name="Amount"/></DockPanel>
 <DockPanel Margin="0,9,0,0"><Button Name="Cancel" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Cancel"/><Button Name="Save" Content="Save entry" Style="{StaticResource primary}"/></DockPanel>
 </StackPanel>
-<DockPanel Margin="0,15,0,6"><Button DockPanel.Dock="Right" Name="Refresh" Style="{StaticResource flat}" Content="↻   Sync" Padding="9,4" FontSize="12"/><Button Name="Reports" Style="{StaticResource flat}" DockPanel.Dock="Right" Content="Reports" Margin="0,0,6,0" Padding="12,4" FontSize="12" Foreground="{DynamicResource Accent}"/><TextBlock Text="Today’s entries" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+<DockPanel Margin="0,15,0,6"><Button DockPanel.Dock="Right" Name="Refresh" Style="{StaticResource flat}" Content="↻   Sync" Padding="9,4" FontSize="12"/><Button Name="Calendar" DockPanel.Dock="Right" Style="{StaticResource flat}" Padding="8,4" Content="Calendar" FontSize="12" Foreground="{DynamicResource Accent}"/><Button Name="Reports" Style="{StaticResource flat}" DockPanel.Dock="Right" Content="Reports" Margin="0,0,6,0" Padding="12,4" FontSize="12" Foreground="{DynamicResource Accent}"/><TextBlock Text="Today’s entries" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
 <Border Style="{StaticResource card}" Padding="11,4"><StackPanel Name="Rows"/></Border>
 </StackPanel>
 </ScrollViewer>
+</StackPanel>
+<StackPanel Name="CalendarPanel" Visibility="Collapsed">
+<DockPanel Margin="1,0,1,10"><Button Name="CalBack" DockPanel.Dock="Right" Content="←  Back"/><TextBlock Text="Outlook calendar" FontWeight="SemiBold" FontSize="21"/></DockPanel>
+<StackPanel Name="CalList">
+<Border Background="{DynamicResource Pane}" CornerRadius="19" Padding="3">
+<UniformGrid Rows="1">
+<Button Name="CalToday" Content="Today"/><Button Name="CalWeek" Content="Week"/><Button Name="CalMonth" Content="Month"/><Button Name="CalCustom" Content="Custom"/>
+</UniformGrid></Border>
+<StackPanel Name="CalDates" Visibility="Collapsed">
+<Grid Margin="0,2,0,5">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Style="{StaticResource label}" Text="From"/><DatePicker Name="CalFrom"/></StackPanel>
+<StackPanel Grid.Column="2"><TextBlock Style="{StaticResource label}" Text="Through"/><DatePicker Name="CalThrough"/></StackPanel>
+</Grid></StackPanel>
+<DockPanel Margin="3,12,2,7">
+<Button Name="CalLoad" DockPanel.Dock="Right" Padding="10,5" Content="Refresh"/>
+<TextBlock Name="CalRange" FontWeight="SemiBold" VerticalAlignment="Center"/>
+</DockPanel>
+<ScrollViewer Name="CalScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="343"><StackPanel Name="CalEvents"/></ScrollViewer>
+<TextBlock Name="CalStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
+</StackPanel>
+<ScrollViewer Name="CalForm" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+<StackPanel>
+<Border Style="{StaticResource card}"><StackPanel>
+<TextBlock Name="CalSubject" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis"/>
+<TextBlock Name="CalWhen" Margin="0,5,0,2" TextWrapping="Wrap"/>
+<TextBlock Name="CalBy" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
+</StackPanel></Border>
+<TextBlock Style="{StaticResource label}" Text="Event date"/><ComboBox Name="CalDay"/>
+<TextBlock Style="{StaticResource label}" Text="Client and project"/><ComboBox Name="CalProject" DisplayMemberPath="Label"/>
+<TextBlock Style="{StaticResource label}" Text="Task"/><ComboBox Name="CalTask"/>
+<TextBlock Style="{StaticResource label}" Text="Notes sent to Harvest"/><TextBox Name="CalNotes" MaxLength="5000"/>
+<TextBlock Style="{StaticResource label}" Name="CalAmountLabel"/><TextBox Name="CalAmount"/>
+<TextBlock Name="CalHelp" Style="{StaticResource label}" TextWrapping="Wrap"/>
+<Button Name="CalSave" Content="Add to Harvest" Style="{StaticResource primary}" Margin="0,5,0,3"/>
+</StackPanel></ScrollViewer>
 </StackPanel>
 <StackPanel Name="ReportPanel" Visibility="Collapsed">
 <DockPanel><Button Name="ReportBack" DockPanel.Dock="Right" Content="←  Back"/><TextBlock Text="Project hours" FontSize="23" FontWeight="SemiBold"/></DockPanel>

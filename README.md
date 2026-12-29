@@ -1,4 +1,4 @@
-# Harvest QuickTrack 1.2
+# Harvest QuickTrack 1.3
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
@@ -6,11 +6,31 @@ A compact Windows widget for tracking time in Harvest. This independent client i
 
 [Dark theme](screenshots/preview.png) · [Light theme](screenshots/light.png) · [Project reports](screenshots/report.png)
 
-## Windows installer
+## Windows downloads
 
-[Download QuickTrackSetup.msi for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrackSetup.msi) (v1.2.0, unsigned, 100 KiB)
+[Portable EXE](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/HarvestQuickTrack-1.3.0.exe) · [MSI installer](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrackSetup.msi)
 
-SHA-256 `E0211D0E8A3650EC4C2464566BD3037CF447BE452BC84AF4528DBF45833F2155`
+Both Windows x64 downloads are unsigned. The portable file is named `HarvestQuickTrack-1.3.0.exe`. Local builds use `HarvestQuickTrack.exe`.
+
+| File | SHA-256 |
+| --- | --- |
+| EXE | `0B3D6D9425A9DE1C9D50507367CA1E7F760708E339DE2AD4DA91FAA10FDDAA76` |
+| MSI | `F6526AB60DFF166D1C774C9DFA8CBD27D7A4D6E33DAACE2953857DD239EE469C` |
+
+## Outlook calendar in 1.3
+
+1. Open **classic Outlook for Windows** with the profile you want. This feature uses its default calendar and Windows PowerShell 5.1. New Outlook alone is unsupported.
+2. Click **Calendar** beside Reports. Choose Today, Week, Month or Custom. Both custom dates are inclusive. Click **Load events** after picking custom dates. Weeks follow the configured Harvest week start. **View Outlook calendar** on the connection screen lets you check the calendar before linking Harvest.
+3. Pick an occurrence and select its project and task. Review the date, time worked and notes. The subject is copied into notes and can be edited or removed. Outlook and Windows should use the same local time as your Harvest profile.
+4. Choose **Add to Harvest** to submit a completed time entry, or **Queue for Harvest** when offline. Return to the tracker to retry pending changes. An active timer keeps running independently.
+
+Future dates and cancelled meetings are view-only. All-day events require an explicit amount. For overnight or multi-day meetings, select each work date separately. The app suggests just the portion on that date. Use minutes for duration accounts and a local start/end interval for timestamp accounts. Review elapsed time for in-progress meetings.
+
+Reading the calendar does not change appointments. The organizer stays local. Only the reviewed notes, date, hours or times, and project/task IDs are submitted. Calendar contents are held in memory while the view is open. The protected local cache stores queued entries, time records and an occurrence fingerprint mapped to the submitted entry ID. Repeated imports are blocked on this device. Deleting the entry through QuickTrack clears its receipt. If you remove an entry directly on Harvest, use Add time to replace it after checking the timesheet.
+
+If the calendar cannot load, open classic Outlook and resolve any sign-in or security prompt. If your organization restricts COM automation or PowerShell, contact your administrator. A request stops after 60 seconds or 5,000 items. Select a shorter custom range if needed. Preview mode uses fictional appointments.
+
+[Calendar preview](screenshots/calendar.png) · [Assign an event](screenshots/assign.png)
 
 ## Quick start
 
@@ -58,7 +78,7 @@ Before removing the app, finish local tracking, sync pending changes, disable st
 
 Extract the source ZIP. From Windows PowerShell in that folder run `.\build.ps1` under your organization’s script execution policy. It uses the in-box Framework64 compiler, Windows Installer COM and makecab. Outputs go to dist. The build compiles and runs Tests.exe with simulated HTTP, encrypted test files and rendered sample views. The optional `.\Tests.exe --shell` also opens an invisible preview and briefly initializes a tray icon. Tests use no company credentials. See Architecture.md and API.md.
 
-This is an unsigned release candidate. Simulated integration and Windows UI checks passed, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
+This is an unsigned release candidate. 59 checks passed with simulated Outlook appointments and Harvest responses, including Windows UI checks, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live Outlook calendar collection, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
 
 
 
@@ -70,4 +90,5 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-To update the portable version, exit the old tray app and launch the new executable. Reapply the Windows startup preference if the executable path changed. For an existing MSI installation, exit and uninstall the older version before installing 1.2. Keep your saved credentials and workspace when upgrading.
+To update the portable version, exit the old tray app and launch the new executable. Reapply the Windows startup preference if the executable path changed. For an existing MSI installation, exit and uninstall the older version before installing 1.3. Keep your saved credentials and workspace when upgrading.
+

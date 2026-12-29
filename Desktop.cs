@@ -18,6 +18,10 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyProduct("Harvest QuickTrack")]
+
 partial class Desktop {
     Window w;
     Workspace s;
@@ -96,7 +100,7 @@ partial class Desktop {
             if(s.Running()==null||s.Running().Key!=p.Key)Run(()=>Toggle(true));
         };
         Find<DatePicker>("Day").DisplayDateEnd=DateTime.Today;
-        InitReports();Theme();Home();
+        InitCalendar();InitReports();Theme();Home();
     }
     public void Attach(){
         w.SourceInitialized+=(a,b)=>Shell();
@@ -146,8 +150,9 @@ partial class Desktop {
         w.Topmost=s.Pinned;B("Pin").SetResourceReference(Control.ForegroundProperty,s.Pinned?"Accent":"Muted");
     }
     void Page(string name){
-        foreach(string panel in new[]{"MainPanel","Account","Settings","ReportPanel"})Show(panel,panel==name);
-        Show("Expand",name=="MainPanel");Show("Back",api!=null);Show("Prefs",name!="ReportPanel");
+        if(name!="CalendarPanel")ClearCalendar();
+        foreach(string panel in new[]{"MainPanel","Account","Settings","ReportPanel","CalendarPanel"})Show(panel,panel==name);
+        Show("Expand",name=="MainPanel");Show("Back",api!=null);Show("Prefs",name!="ReportPanel"&&name!="CalendarPanel");
         B("ZoomDot").IsEnabled=name!="Account"||api!=null;
         B("ZoomDot").ToolTip=name=="MainPanel"?"Toggle compact mode":"Return to QuickTrack";
         if(name!="Settings")Theme();
@@ -215,6 +220,7 @@ partial class Desktop {
     async void Run(Func<Task> action){
         if(busy)return;
         busy=true;Notice(null);Find<StackPanel>("ReportPanel").IsEnabled=false;
+        Find<StackPanel>("CalendarPanel").IsEnabled=false;
         foreach(var n in new[]{"Play","Go","Save","Refresh","Connect","Back","Manual","Cancel"})B(n).IsEnabled=false;
         quick.IsEnabled=false;L("State").Text="Syncing";
         try{await action();}
@@ -227,6 +233,7 @@ partial class Desktop {
         catch(Exception ex){online=false;Store.Log(ex.GetType().Name);Notice("Operation incomplete. Check local storage and sync again.");}
         finally{
             busy=false;Find<StackPanel>("ReportPanel").IsEnabled=true;
+            Find<StackPanel>("CalendarPanel").IsEnabled=true;
             foreach(var n in new[]{"Play","Go","Save","Refresh","Connect","Back","Manual","Cancel"})B(n).IsEnabled=true;
             quick.IsEnabled=true;Render();next=DateTime.Now.AddSeconds(online?45:30);
         }
