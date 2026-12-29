@@ -6,6 +6,12 @@ A compact Windows widget for tracking time in Harvest. This independent client i
 
 [Dark theme](screenshots/preview.png) · [Light theme](screenshots/light.png) · [Project reports](screenshots/report.png)
 
+## Windows installer
+
+[Download QuickTrackSetup.msi for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrackSetup.msi) (v1.2.0, unsigned, 100 KiB)
+
+SHA-256 `E0211D0E8A3650EC4C2464566BD3037CF447BE452BC84AF4528DBF45833F2155`
+
 ## Quick start
 
 Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repository root. The portable executable and MSI appear in `dist`. Try the sample workspace with `.\dist\HarvestQuickTrack.exe --demo`. No Harvest login is needed for this preview.
