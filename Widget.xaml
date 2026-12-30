@@ -273,7 +273,8 @@
 </StackPanel></ScrollViewer>
 </StackPanel>
 <StackPanel Name="ReportPanel" Visibility="Collapsed">
-<DockPanel><Button Name="ReportBack" DockPanel.Dock="Right" Content="←  Back"/><TextBlock Text="Project hours" FontSize="23" FontWeight="SemiBold"/></DockPanel>
+<StackPanel Name="ProjectReportView">
+<DockPanel><Button Name="ReportBack" DockPanel.Dock="Right" Content="←  Back"/><Button Name="UnderHours" DockPanel.Dock="Right" Content="Under 8 hours" Foreground="{DynamicResource Accent}" Margin="0,0,7,0" Padding="10,6" ToolTip="Find days below eight hours in a custom date range"/><TextBlock Text="Project hours" FontSize="21" FontWeight="SemiBold"/></DockPanel>
 <DockPanel Margin="0,14,0,11">
 <Button Name="ReportLoad" DockPanel.Dock="Right" Content="Refresh" Margin="6,0,0,0"/>
 <Button Name="ReportToday" DockPanel.Dock="Right" Content="Today" Margin="6,0,0,0"/>
@@ -288,6 +289,48 @@
 <TextBlock Name="ReportStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
 <Button Name="Export" Content="Download Excel report  ↓" Style="{StaticResource primary}" Margin="0,6,0,0"/>
 <TextBlock Text="Includes day, week, month and individual entries" HorizontalAlignment="Center" Style="{StaticResource label}"/>
+</StackPanel>
+<StackPanel Name="UnderView" Visibility="Collapsed">
+<DockPanel Margin="1,0,1,10"><Button Name="UnderBack" DockPanel.Dock="Right" Content="←  Reports"/><TextBlock Text="Days under 8 hours" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+<Border Style="{StaticResource card}" Padding="11,1,11,9">
+<StackPanel>
+<Grid Margin="0,0,0,6">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Style="{StaticResource label}" Text="From"/><DatePicker Name="UnderFrom" AutomationProperties.Name="First date"/></StackPanel>
+<StackPanel Grid.Column="2"><TextBlock Style="{StaticResource label}" Text="Through"/><DatePicker Name="UnderTo" AutomationProperties.Name="Last date, inclusive"/></StackPanel>
+</Grid>
+<CheckBox Name="UnderZero" Content="Include days with no time" IsChecked="True"/>
+<CheckBox Name="UnderWeekend" Content="Include Saturdays and Sundays" IsChecked="False"/>
+<Button Name="UnderFind" Content="Search dates" Style="{StaticResource primary}" Margin="0,7,0,1"/>
+</StackPanel></Border>
+<StackPanel Name="UnderResult" Visibility="Collapsed">
+<DockPanel Margin="4,13,4,8">
+<TextBlock Name="UnderMissing" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="15"/>
+<TextBlock Name="UnderCount" FontWeight="SemiBold" FontSize="15"/>
+</DockPanel>
+<Border Name="UnderGrid" Style="{StaticResource card}" Padding="8,6">
+<StackPanel>
+<DockPanel Name="UnderHeadings" Margin="6,2,2,4" TextElement.Foreground="{DynamicResource Muted}" TextElement.FontSize="12">
+<TextBlock DockPanel.Dock="Right" Text="Missing" Width="87" TextAlignment="Right"/>
+<TextBlock DockPanel.Dock="Right" Text="Logged" Width="83" TextAlignment="Right"/>
+<TextBlock Text="Work date"/>
+</DockPanel>
+<ListBox Name="UnderList" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+<ListBox.ItemTemplate><DataTemplate>
+<Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="6,8,2,8">
+<DockPanel TextElement.Foreground="{DynamicResource Ink}">
+<TextBlock DockPanel.Dock="Right" Text="{Binding GapText}" Width="87" TextAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Typography.NumeralAlignment="Tabular"/>
+<TextBlock DockPanel.Dock="Right" Text="{Binding LoggedText}" Width="83" TextAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+<TextBlock Text="{Binding DateText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DateText}"/>
+</DockPanel></Border>
+</DataTemplate></ListBox.ItemTemplate>
+</ListBox></StackPanel></Border>
+<TextBlock Name="UnderEmpty" TextWrapping="Wrap" Margin="4,4" Foreground="{DynamicResource Muted}"/>
+</StackPanel>
+<TextBlock Name="UnderStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
+<Button Name="UnderExport" Content="Download Excel report  ↓" Margin="0,6,0,0" Visibility="Collapsed"/>
+</StackPanel>
 </StackPanel>
 <StackPanel Name="Settings" Visibility="Collapsed">
 <TextBlock Text="Preferences" FontWeight="SemiBold" FontSize="22" Margin="3,0,0,9"/><Border Style="{StaticResource card}"><StackPanel>

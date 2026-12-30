@@ -29,3 +29,7 @@ The reader discards partial rows from a failed folder, reports unavailable sourc
 ## Batch calendar assignment
 
 BatchView.cs manages selection, scope, preview and submission. CalendarBatch.cs validates times, notes and per-occurrence identity, then prepares normal Change objects. Only eligible appointments in the current results may enter the review. The selected task and duration override are shared, while each date and note comes from its own event. BatchTests.cs covers filtered selection, per-date writes, timestamp handling, duplicates, offline persistence and interrupted sync with synthetic data. No live timesheets are needed.
+
+## Days under eight hours
+
+UnderHours.cs aggregates time entries by work date and filters the complete calendar range at a fixed eight-hour threshold. The sum is compared before display rounding. Missing days can be included even when no time entries exist. UnderHoursView.cs provides the Reports subview and virtualized list. A shared workbook writer creates a one-sheet Excel export with typed dates and durations, formulas for remaining hours and cached totals. Days without entries, weekends and running time use the same rules for the view and export. UnderHoursTests.cs exercises interval boundaries, cache coverage, pagination and the UI with synthetic data.

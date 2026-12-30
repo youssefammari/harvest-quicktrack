@@ -233,10 +233,10 @@ class Tests {
             }
             Store.Root=Path.GetFullPath("test-cache");
             CheckDescriptions().GetAwaiter().GetResult();
-            CheckReport();
+            CheckReport();UnderHoursTests.Check().GetAwaiter().GetResult();
             CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
-            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
+            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckUnderHoursUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
             return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }

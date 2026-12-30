@@ -7,7 +7,7 @@ using System.Text;
 using System.Xml;
 
 // Runtime XLSX export using the Windows .NET libraries. No Excel installation required.
-static class ExcelExport {
+static partial class ExcelExport {
     const string Schema="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     const string Relations="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     const string Package="http://schemas.openxmlformats.org/package/2006/relationships";
@@ -27,6 +27,9 @@ static class ExcelExport {
             output.Write("<?xml version='1.0' encoding='UTF-8' standalone='yes'?>"+xml);
     }
     public static void Save(ProjectReport report,string path){
+        WriteSheets(path,report.Names.Concat(new[]{"Entries"}).ToArray(),i=>Sheet(report,i));
+    }
+    static void WriteSheets(string path,string[] names,Func<int,string> sheetXml){
         string tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
             using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write))
@@ -34,13 +37,13 @@ static class ExcelExport {
                 string types="<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/><Default Extension='xml' ContentType='application/xml'/><Override PartName='/xl/workbook.xml' ContentType='"+Types+"sheet.main+xml'/><Override PartName='/xl/styles.xml' ContentType='"+Types+"styles+xml'/>";
                 string book="<workbook xmlns='"+Schema+"' xmlns:r='"+Relations+"'><sheets>";
                 string rels="<Relationships xmlns='"+Package+"'><Relationship Id='style' Type='"+Relations+"/styles' Target='styles.xml'/>";
-                for(int i=0;i<4;i++){
+                for(int i=0;i<names.Length;i++){
                     string id=(i+1).ToString(),sheet="worksheets/sheet"+id+".xml";
-                    string name=i==3?"Entries":report.Names[i];
+                    string name=names[i];
                     types+="<Override PartName='/xl/"+sheet+"' ContentType='"+Types+"worksheet+xml'/>";
                     book+="<sheet name='"+name+"' sheetId='"+id+"' r:id='r"+id+"'/>";
                     rels+="<Relationship Id='r"+id+"' Type='"+Relations+"/worksheet' Target='"+sheet+"'/>";
-                    Part(zip,"xl/"+sheet,Sheet(report,i));
+                    Part(zip,"xl/"+sheet,sheetXml(i));
                 }
                 Part(zip,"[Content_Types].xml",types+"</Types>");
                 Part(zip,"_rels/.rels","<Relationships xmlns='"+Package+"'><Relationship Id='doc' Type='"+Relations+"/officeDocument' Target='xl/workbook.xml'/></Relationships>");

@@ -46,6 +46,7 @@ class Workspace {
     public List<Change> Queue=new List<Change>();
     public Entry Local;
     public ReportCache LastReport;
+    public DaySnapshot LastDays;
     public static string Date(DateTime day){return day.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture);}
     public static string Today {get{return Date(DateTime.Today);}}
     public static string Normalize(string time){

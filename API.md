@@ -46,3 +46,9 @@ Draft generation makes no Harvest API request. The project and task are used as 
 QuickTrack validates every selected occurrence before writing the group to the local queue. Each entry has its own calendar key, local spent_date, notes and duration. For duration accounts 120 minutes becomes 2 hours per entry. For timestamp accounts each event uses its own started_time and a calculated ended_time. The review total is never sent as the duration of an individual entry.
 
 A single local save persists the group before synchronization. A failed local save rolls back the additions in memory. The normal synchronization loop checks for existing entries on each date before sending a separate POST for that event. Each acknowledged import has its own receipt. The remote writes are independent. A connection failure can leave part of a group pending. The existing uncertain-delivery safeguard prevents automatic replay of an unconfirmed POST. Review unresolved entries in the tracker.
+
+## Under-eight-hour report
+
+The date search reads GET time_entries with the verified user_id and inclusive from and to filters. It paginates the entire selection in consecutive windows of up to 365 dates. Each nonzero entry ID counts once. All projects and tasks contribute to the sum of recorded hours by spent_date. Running time uses the same snapshot calculation as project reports. No local queue is flushed. The client never creates a time entry from the missing hours.
+
+The most recent complete search stores daily totals, dates with running timers, range and capture time in the encrypted workspace. Partial requests do not replace this snapshot. Network failures can use a complete daily search or project report snapshot covering every selected date. An uncovered range requires a connection. Authentication and permission errors remain visible.

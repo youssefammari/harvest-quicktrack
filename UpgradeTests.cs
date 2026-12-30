@@ -13,9 +13,9 @@ class UpgradeTests {
         try{
             string root=Path.Combine(Path.GetFullPath("upgrade-tests"),Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
-            Check(QuickUpdate.FileHash(Path.Combine(args[0],"HarvestQuickTrack.exe"))==QuickUpdate.NewHash,"bundled executable matches 1.5.0");
+            Check(QuickUpdate.FileHash(Path.Combine(args[0],"HarvestQuickTrack.exe"))==QuickUpdate.NewHash,"bundled executable matches 1.6.0");
             var cache=QuickUpdate.StageMsi(root);
-            Check(QuickUpdate.FileHash(cache)==QuickUpdate.FileHash(Path.Combine(args[0],"QuickTrackSetup.msi")),"bundled MSI matches 1.5.0");
+            Check(QuickUpdate.FileHash(cache)==QuickUpdate.FileHash(Path.Combine(args[0],"QuickTrackSetup.msi")),"bundled MSI matches 1.6.0");
             Check(QuickUpdate.StageMsi(root)==cache,"installer cache reuse");
             File.WriteAllText(cache,"corrupt test copy");
             bool refused=false;
@@ -30,7 +30,7 @@ class UpgradeTests {
                 File.Copy(args[1],old);
                 var sentinel=Path.Combine(root,"workspace.bin");File.WriteAllText(sentinel,"pending data");
                 var backup=QuickUpdate.Portable(old,QuickUpdate.VerifyVersion);
-                Check(QuickUpdate.FileHash(old)==QuickUpdate.NewHash && QuickUpdate.VerifyVersion(old),"previous copy replaced in place with verified 1.5.0");
+                Check(QuickUpdate.FileHash(old)==QuickUpdate.NewHash && QuickUpdate.VerifyVersion(old),"previous copy replaced in place with verified 1.6.0");
                 Check(QuickUpdate.FileHash(backup)==QuickUpdate.FileHash(args[1]),"exact original backed up");
                 Reject(()=>QuickUpdate.CheckFile(old),"already current refused");
                 string failed=Path.Combine(root,"test.exe");File.Copy(args[1],failed);

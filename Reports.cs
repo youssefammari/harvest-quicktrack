@@ -66,6 +66,7 @@ partial class Desktop {
     int period;
     DatePicker reportDate;
     void InitReports(){
+        InitUnderHours();
         reportDate=Find<DatePicker>("ReportDate");
         reportDate.DisplayDateStart=new DateTime(1901,1,1);
         Bind("Reports",()=>OpenReport(preview));
@@ -86,6 +87,7 @@ partial class Desktop {
     }
     void OpenReport(bool sample){
         if(busy)return;
+        CloseUnderHours();
         sampleReport=sample;period=0;report=null;
         Page("ReportPanel");
         reportDate.DisplayDateEnd=DateTime.Today;

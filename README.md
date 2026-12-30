@@ -1,18 +1,31 @@
-﻿# Harvest QuickTrack 1.5.0
+# Harvest QuickTrack 1.6.0
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
 ## Windows download
 
-[Download the portable Windows x64 app](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.5.0/HarvestQuickTrack-1.5.0.exe) · [SHA-256 checksum](SHA256SUMS-1.5.0.txt)
+[Download QuickTrack 1.6.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.6.0/HarvestQuickTrack-1.6.0.exe) · [SHA-256 checksum](SHA256SUMS-1.6.0.txt)
 
-The 1.5.0 download is an unsigned portable executable. Exit the existing public edition from the tray and run this file from a stable folder. The public edition uses the same local settings and saved credentials as 1.4.2. Avoid running both copies together.
+The portable app is unsigned. Exit your existing public edition from the tray and run the new executable from a stable folder. It uses the same per-user settings and credentials. The older installer and updaters in the repository belong to earlier versions.
 
-Version 1.5 lets you select multiple Outlook events, assign them to one project and task, and set minutes per event. Each entry keeps its own date. The installer and update executables from older versions in this repository are for prior releases only.
+In **Reports**, select **Under 8 hours** to find short days in a custom date range. The results show hours logged, time missing and an Excel download.
 
 ![QuickTrack compact mode with sample data](screenshots/compact.png)
 
 [Dark theme](screenshots/preview.png) · [Light theme](screenshots/light.png) · [Project reports](screenshots/report.png)
+
+## Find days under eight hours
+
+1. In the expanded tracker, open **Reports** and select **Under 8 hours**.
+2. Set **From** and **Through** to any dates through today. Both endpoints count. The default is the first of this month through today.
+3. Choose whether to include days with no time and weekends, then select **Search dates**. The default includes zero-hour weekdays and excludes Saturday and Sunday. Change either switch to filter the loaded results without another request.
+4. Compare **Logged** and **Missing** for each day. Times use hours and minutes, with seconds shown when needed. Select **Download Excel report** to save the filtered dates, durations and totals.
+
+The search adds all your projects and tasks for each Harvest work date. It uses a fixed eight-hour threshold independent of your tracker goal. Exactly eight hours or more is excluded. Extra time on one date does not offset missing hours on another. For example, a 6h 30m day contributes 1h 30m to the shortfall. Holidays, leave and reduced schedules are not detected automatically. Review zero-hour dates accordingly.
+
+Running time is captured when you search. Search again to refresh it. Unsynced changes are excluded. An offline result shows the timestamp of the saved snapshot and requires complete coverage of the date range. The search makes no changes to Harvest.
+
+![Custom search with sample data](screenshots/under-hours.png)
 
 ## Assign several calendar events at once
 
@@ -76,7 +89,7 @@ Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repos
 ## Install and connect
 
 1. Use a Windows 10 or 11 x64 PC with .NET Framework 4.8 or later. The files are unsigned. Follow your company’s software approval and personal access token policies before running them.
-2. Run **HarvestQuickTrack-1.5.0.exe** directly from a stable folder. Use one copy at a time.
+2. Run **HarvestQuickTrack-1.6.0.exe** directly from a stable folder. Use one copy at a time.
 3. In the wizard, open [Harvest developer settings](https://id.getharvest.com/developers) and create a personal access token if your organization permits it. Leave Account ID blank for automatic discovery and paste the token into the app. If prompted, enter the numeric Harvest account ID for your workspace. Keep the token private. Press **Verify and connect**. If the company blocks tokens, consult your Harvest administrator.
 4. Ensure the Windows date, time zone and Harvest profile time zone agree. Verify assignments and totals. Start and stop a legitimate work session, then use Sync to confirm the entry. No ongoing browser session is required.
 
@@ -115,7 +128,7 @@ Before removing the app, finish local tracking, sync pending changes, disable st
 
 Extract the source ZIP. From Windows PowerShell in that folder run `.\build.ps1` under your organization’s script execution policy. It uses the in-box Framework64 compiler, Windows Installer COM and makecab. Outputs go to dist. The build compiles and runs Tests.exe with simulated HTTP, encrypted test files and rendered sample views. The optional `.\Tests.exe --shell` also opens an invisible preview and briefly initializes a tray icon. Tests use no company credentials. See Architecture.md and API.md.
 
-This is an unsigned release candidate. 143 checks passed with simulated Outlook appointments and Harvest responses, including Windows UI checks, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live Outlook calendar collection, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
+This is an unsigned release candidate. Automated checks passed with simulated Outlook appointments and Harvest responses, including Windows UI checks, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live Outlook calendar collection, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
 
 
 
@@ -127,12 +140,6 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-## Local updater builds for 1.3 through 1.4.2
+## Local updater builds
 
-These instructions apply to locally built updater packages. Save edits and exit QuickTrack from the tray before running a local updater. Choose the original executable if it is not detected. Keep the account connected. The updater checks the original binary and refuses a mismatched edition. Portable updates retain the file name and save a backup beside it. Windows Installer installations use an in-place reinstall. Only the package and upgrade command were tested for MSI installations. Reopen the same shortcut and open Calendar to find the selection boxes.
-
-Use the updater only with the matching public edition.
-
-### Build the updater
-
-After running build.ps1, run build-updater.ps1. The updater embeds the executable and MSI. Supply -Original with the path to an original 1.3, 1.4, 1.4.1 or 1.4.2 release executable to test portable replacement and rollback using disposable copies.
+Only the portable app and source are published for version 1.6.0. After a local build, build-updater.ps1 packages the local executable and MSI. The updater checks the original public executable against supported versions 1.3.0, 1.4.0, 1.4.1, 1.4.2 and 1.5.0. Close QuickTrack from the tray before using an updater. Portable updates keep a backup beside the original executable.

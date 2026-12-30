@@ -9,6 +9,21 @@ PASS same-name projects, repeated entries and duplicate IDs
 PASS week and month totals
 PASS incomplete offline month blocked
 PASS leap month and empty periods
+PASS strict eight-hour cutoff, weekdays and zero days
+PASS multi-project sum, duplicate IDs and shortfall to the second
+PASS Saturday and Sunday can be included
+PASS zero-day filter independent of weekends
+PASS exactly eight hours excluded in a single-day search
+PASS reversed search dates rejected
+PASS future end date rejected
+PASS missing start rejected
+PASS partial cache never implies a missing day
+PASS running timer counted once at snapshot time
+PASS daily snapshot survives protected cache round trip
+PASS personal hours page 1
+PASS personal hours page 2
+PASS long search covers the final day exactly once
+PASS merge paginated results across time windows using GET only
 PASS calendar leap month
 PASS calendar week preference
 PASS invalid dates rejected
@@ -138,6 +153,15 @@ PASS per-event note edits
 PASS saved events cannot be checked again
 PASS select all skips already imported occurrences
 PASS range change clears selection
+PASS custom search opens on this month through today
+PASS custom search counts gaps across dates
+PASS change filters without reloading entries
+PASS weekend filter recomputes missing time above 24 hours
+PASS date changes invalidate stale exports
+PASS empty date window gives clear feedback
+PASS offline search uses a covering snapshot
+PASS incomplete search remains unavailable offline
+PASS return to original project report
 PASS tray initialized
 PASS compact window after animation
 PASS window, picker, preferences and animations
