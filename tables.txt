@@ -4,7 +4,7 @@ Property|Property
 ProductCode|{24CBFE77-BCE2-4F2A-8F65-85A845D31FEC}
 UpgradeCode|{922ACD15-6291-4385-A2A9-27E2E449A369}
 ProductName|Harvest QuickTrack
-ProductVersion|1.4.2
+ProductVersion|1.5.0
 ProductLanguage|1033
 Manufacturer|QuickTrack
 ARPNOMODIFY|1

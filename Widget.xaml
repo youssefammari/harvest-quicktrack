@@ -51,6 +51,19 @@
 <ContentPresenter VerticalAlignment="Center"/></DockPanel>
 <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="#30C969"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers>
 </ControlTemplate></Setter.Value></Setter></Style>
+<Style x:Key="eventCheck" TargetType="CheckBox">
+<Setter Property="Cursor" Value="Hand"/><Setter Property="Width" Value="34"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+<Grid Background="Transparent"><Border Name="Square" Height="21" Width="21" CornerRadius="6" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Muted}" BorderThickness="1">
+<Path Name="Mark" Visibility="Hidden" Data="M 1,6 L 5,10 L 13,1" Stroke="#231608" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+</Border></Grid>
+<ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Square" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+<Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Visibility" Value="Visible"/><Setter TargetName="Square" Property="Background" Value="#FF7900"/><Setter TargetName="Square" Property="BorderThickness" Value="0"/></Trigger>
+<Trigger Property="IsEnabled" Value="False"><Setter TargetName="Square" Property="Opacity" Value="0.22"/></Trigger>
+<Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Square" Property="BorderThickness" Value="2"/><Setter TargetName="Square" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
 <Style TargetType="ProgressBar">
 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
 <Grid><Border Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/><Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" CornerRadius="4"/></Grid>
@@ -214,8 +227,34 @@
 <Grid><TextBox Name="CalTitle" MaxLength="256" IsUndoEnabled="False" ToolTip="Filter meetings by any part of the title"/>
 <TextBlock Name="CalTitleHint" Text="Search loaded events" Margin="11,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/></Grid>
 </DockPanel>
+<DockPanel Name="BatchBar" Visibility="Collapsed" Margin="0,5,0,2">
+<Button Name="BatchAll" Style="{StaticResource flat}" Content="Select all" Foreground="{DynamicResource Accent}" ToolTip="Select eligible events in the current results"/>
+<Button Name="BatchClear" Style="{StaticResource flat}" Content="Clear" Margin="3,0,0,0"/>
+<Button Name="BatchOpen" Style="{StaticResource primary}" Content="Assign selected" Padding="14,5" HorizontalAlignment="Right"/>
+</DockPanel>
 <ScrollViewer Name="CalScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="343"><StackPanel Name="CalEvents"/></ScrollViewer>
 <TextBlock Name="CalStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
+<TextBlock Name="BatchFeedback" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,3,0,0"/>
+</StackPanel>
+<StackPanel Name="BatchPanel" Visibility="Collapsed">
+<DockPanel Margin="2,2,2,9">
+<TextBlock Name="BatchTotal" DockPanel.Dock="Right" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+<TextBlock Name="BatchTitle" FontSize="17" FontWeight="SemiBold"/>
+</DockPanel>
+<Border Style="{StaticResource card}" Padding="11">
+<StackPanel>
+<DockPanel><TextBlock Text="Project" Width="100" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="BatchProject" DisplayMemberPath="Label"/></DockPanel>
+<DockPanel Margin="0,6"><TextBlock Text="Task" Width="100" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="BatchTask"/></DockPanel>
+<DockPanel><TextBlock Text="Minutes each" Width="100" FontWeight="SemiBold" VerticalAlignment="Center"/><Grid>
+<TextBox Name="BatchMinutes" MaxLength="10" MinHeight="35" VerticalContentAlignment="Center"/>
+<TextBlock Name="BatchHint" Text="Use each event’s duration" VerticalAlignment="Center" Margin="11,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
+</Grid></DockPanel>
+</StackPanel>
+</Border>
+<TextBlock Text="Review dates and edit notes" FontWeight="SemiBold" Margin="3,13,0,5"/>
+<ScrollViewer Name="BatchScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="BatchRows"/></ScrollViewer>
+<TextBlock Name="BatchHelp" TextWrapping="Wrap" Style="{StaticResource label}"/>
+<Button Name="BatchSave" Style="{StaticResource primary}" Margin="0,4,0,0"/>
 </StackPanel>
 <ScrollViewer Name="CalForm" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
 <StackPanel>

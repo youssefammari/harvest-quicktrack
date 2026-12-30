@@ -12,8 +12,8 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 [assembly: AssemblyProduct("Harvest QuickTrack Updater")]
 
 static class QuickUpdate {
@@ -21,13 +21,14 @@ static class QuickUpdate {
     internal const string OldHash="0B3D6D9425A9DE1C9D50507367CA1E7F760708E339DE2AD4DA91FAA10FDDAA76";
     internal const string PreviousHash="86FB0945D0AB6EB91372A1AA0633C045442BB0F12665AF636B9CA55AF0515A95";
     internal const string InlineHash="D2739A58D019AA15D99591672B5211ABECFA6BBE1E61618A93F1EF9E205699EF";
+    internal const string FilterHash="D0EAD6D631AEA212D1ECCB603CF5A986411175E78499BAF8DFF03367273B7A3F";
     internal const string Edition="Public edition";
     const string Product="{24CBFE77-BCE2-4F2A-8F65-85A845D31FEC}";
-    internal const string Title="Harvest QuickTrack  ·  Update to 1.4.2";
+    internal const string Title="Harvest QuickTrack  ·  Update to 1.5.0";
     internal static readonly string Local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     internal static readonly string Installed=Path.Combine(Local,"Programs","Harvest QuickTrack","HarvestQuickTrack.exe");
-    internal static readonly byte[] App=Resource("QuickTrack14");
-    internal static readonly byte[] Package=Resource("Setup14");
+    internal static readonly byte[] App=Resource("QuickTrack15");
+    internal static readonly byte[] Package=Resource("Setup15");
     internal static readonly string NewHash=Hash(App);
     [DllImport("msi.dll",CharSet=CharSet.Unicode)]
     static extern uint MsiGetProductInfo(string product,string property,StringBuilder value,ref uint size);
@@ -52,15 +53,15 @@ static class QuickUpdate {
     internal static void CheckFile(string path){
         var f=new FileInfo(path);
         if(!f.Exists || !String.Equals(f.Extension,".exe",StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Choose your existing QuickTrack 1.3, 1.4 or 1.4.1 executable.");
+            throw new InvalidOperationException("Choose your existing QuickTrack 1.3 or 1.4.x executable.");
         if((f.Attributes & FileAttributes.ReparsePoint)!=0 || f.Length>2097152)
             throw new InvalidOperationException("Choose the original local QuickTrack file.");
         string digest=FileHash(path);
-        if(digest==NewHash)throw new InvalidOperationException("This copy is already on QuickTrack 1.4.2.");
-        if(digest!=OldHash && digest!=PreviousHash && digest!=InlineHash)throw new InvalidOperationException("This file does not match the original QuickTrack 1.3, 1.4 or 1.4.1 "+Edition.ToLowerInvariant()+". Check the edition and select the original file.");
+        if(digest==NewHash)throw new InvalidOperationException("This copy is already on QuickTrack 1.5.0.");
+        if(digest!=OldHash && digest!=PreviousHash && digest!=InlineHash && digest!=FilterHash)throw new InvalidOperationException("This file does not match the original QuickTrack 1.3 or 1.4.x "+Edition.ToLowerInvariant()+". Check the edition and select the original file.");
     }
     static bool Candidate(string path){
-        try{return File.Exists(path)&&new FileInfo(path).Length<2097152 && new[]{OldHash,PreviousHash,InlineHash}.Contains(FileHash(path));}catch{return false;}
+        try{return File.Exists(path)&&new FileInfo(path).Length<2097152 && new[]{OldHash,PreviousHash,InlineHash,FilterHash}.Contains(FileHash(path));}catch{return false;}
     }
     internal static List<string> FindCopies(){
         var paths=new List<string>{Installed};
@@ -109,10 +110,10 @@ static class QuickUpdate {
         }finally{if(File.Exists(temp))File.Delete(temp);}
     }
     internal static bool VerifyVersion(string file){
-        return FileVersionInfo.GetVersionInfo(file).FileVersion=="1.4.2.0";
+        return FileVersionInfo.GetVersionInfo(file).FileVersion=="1.5.0.0";
     }
     internal static string StageMsi(string root){
-        string folder=Path.Combine(root,"QuickTrack Updates","1.4.2",Hash(Package).Substring(0,16));
+        string folder=Path.Combine(root,"QuickTrack Updates","1.5.0",Hash(Package).Substring(0,16));
         Directory.CreateDirectory(folder);
         string target=Path.Combine(folder,"QuickTrackSetup.msi");
         if(!File.Exists(target))WriteNew(target,Package);
@@ -124,7 +125,7 @@ static class QuickUpdate {
     }
     internal static bool InstalledUpdate(){
         CheckFile(Installed);
-        if(!new[]{"1.3.0","1.4.0","1.4.1"}.Contains(ProductVersion()))throw new InvalidOperationException("Windows Installer did not confirm a supported installation. No files were changed.");
+        if(!new[]{"1.3.0","1.4.0","1.4.1","1.4.2"}.Contains(ProductVersion()))throw new InvalidOperationException("Windows Installer did not confirm a supported installation. No files were changed.");
         var package=StageMsi(Local);
         var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"msiexec.exe"),InstallerArguments(package)){
             UseShellExecute=false,WorkingDirectory=Environment.SystemDirectory
@@ -133,8 +134,8 @@ static class QuickUpdate {
         using(var process=Process.Start(info)){process.WaitForExit();code=process.ExitCode;}
         if(code==3010)return true;
         if(code!=0)throw new IOException("Windows Installer returned "+code+". Close QuickTrack and any other installer, then retry. Do not uninstall first.");
-        if(ProductVersion()!="1.4.2" || !File.Exists(Installed) || FileHash(Installed)!=NewHash)
-            throw new IOException("Windows Installer finished but the 1.4.2 installation could not be verified. Check Installed apps before retrying.");
+        if(ProductVersion()!="1.5.0" || !File.Exists(Installed) || FileHash(Installed)!=NewHash)
+            throw new IOException("Windows Installer finished but the 1.5.0 installation could not be verified. Check Installed apps before retrying.");
         return false;
     }
     internal static bool Apply(string path,out string backup){
@@ -166,14 +167,14 @@ class UpdateWindow : Form {
         Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Font;
         ClientSize=new Size(550,336);BackColor=Color.FromArgb(28,29,37);ForeColor=Color.White;
         LabelText("QUICKTRACK     /     "+QuickUpdate.Edition.ToUpperInvariant(),22,16,25,10,Color.FromArgb(255,169,86));
-        LabelText("Update to 1.4.2",22,42,44,20,Color.White);
+        LabelText("Update to 1.5.0",22,42,44,20,Color.White);
         LabelText("Exit QuickTrack from the tray first. Choose your existing app below. Your credentials, settings and pending time entries stay on this PC.",22,91,58,10,Color.Gainsboro);
         targets.SetBounds(22,157,397,30);targets.DropDownStyle=ComboBoxStyle.DropDownList;
         targets.DropDownWidth=700;Controls.Add(targets);
         MakeButton(browse,"Browse…",428,154,100,false);
         status.SetBounds(22,199,506,62);status.ForeColor=Color.Gainsboro;Controls.Add(status);
         MakeButton(cancel,"Cancel",244,274,100,false);
-        MakeButton(update,"Update to 1.4.2",354,274,174,true);
+        MakeButton(update,"Update to 1.5.0",354,274,174,true);
         CancelButton=cancel;cancel.Click+=(o,e)=>Close();
         FormClosing+=(o,e)=>{if(working)e.Cancel=true;};
         browse.Click+=(o,e)=>Browse();update.Click+=(o,e)=>Install();
@@ -193,11 +194,11 @@ class UpdateWindow : Form {
     }
     void Describe(){
         string path=targets.SelectedItem as string;update.Enabled=path!=null;
-        status.Text=path==null?(targets.Items.Count>0?"Select the copy to update.":"Use Browse to locate the original 1.3, 1.4 or 1.4.1 executable."):
+        status.Text=path==null?(targets.Items.Count>0?"Select the copy to update.":"Use Browse to locate the original 1.3 or 1.4.x executable."):
             (QuickUpdate.Same(path,QuickUpdate.Installed)?"Windows Installer will update this installation in place.":"Portable copy. A backup will be kept beside the original executable.");
     }
     void Browse(){
-        using(var d=new OpenFileDialog{Title="Choose Harvest QuickTrack 1.3, 1.4 or 1.4.1",Filter="Windows application (*.exe)|*.exe",CheckFileExists=true}){
+        using(var d=new OpenFileDialog{Title="Choose Harvest QuickTrack 1.3 or 1.4.x",Filter="Windows application (*.exe)|*.exe",CheckFileExists=true}){
             if(d.ShowDialog(this)!=DialogResult.OK)return;
             try{
                 QuickUpdate.CheckFile(d.FileName);
@@ -215,7 +216,7 @@ class UpdateWindow : Form {
             bool restart=await System.Threading.Tasks.Task.Run(()=>QuickUpdate.Apply(path,out backup));
             working=false;
             if(restart)MessageBox.Show(this,"Windows Installer requires a restart. Restart Windows before opening QuickTrack.",Text);
-            else MessageBox.Show(this,"QuickTrack 1.4.2 is ready. Open it from the same location as before."+(backup==null?"":"\n\nPrevious version backup\n"+backup),Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
+            else MessageBox.Show(this,"QuickTrack 1.5.0 is ready. Open it from the same location as before."+(backup==null?"":"\n\nPrevious version backup\n"+backup),Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
             Close();
         }catch(Exception ex){
             working=false;targets.Enabled=browse.Enabled=update.Enabled=cancel.Enabled=true;

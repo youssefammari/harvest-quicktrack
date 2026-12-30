@@ -15,7 +15,7 @@ partial class Desktop {
     string CalendarName {get{return Box("CalName").Text.Trim();}}
     string TitleFilter {get{return Box("CalTitle").Text.Trim();}}
     List<Appointment> meetings=new List<Appointment>();
-    readonly Dictionary<Appointment,Button> calendarRows=new Dictionary<Appointment,Button>();
+    readonly Dictionary<Appointment,DockPanel> calendarRows=new Dictionary<Appointment,DockPanel>();
     Appointment selectedMeeting;
     ComboBox calProjects,calTasks,calDay;
     DatePicker calFrom,calThrough;
@@ -47,7 +47,12 @@ partial class Desktop {
             if(clearingFilters||loadedRange==null||selectedMeeting!=null)return;
             ListCalendar(true);Find<ScrollViewer>("CalScroll").ScrollToTop();
         };
-        Bind("CalBack",()=>{if(selectedMeeting==null)Home();else {Notice(null);ListCalendar();}});
+        InitBatch();
+        Bind("CalBack",()=>{
+            if(batchOpen){CloseBatch();Notice(null);ListCalendar();}
+            else if(selectedMeeting==null)Home();
+            else {Notice(null);ListCalendar();}
+        });
         Bind("CalSave",()=>Run(SaveAppointment));
         calProjects.SelectionChanged+=(o,e)=>{
             var p=calProjects.SelectedItem as Pick;
@@ -56,9 +61,10 @@ partial class Desktop {
         };
         calDay.SelectionChanged+=(o,e)=>SetEventDay();
         Find<ScrollViewer>("CalForm").MaxHeight=Math.Max(210,Math.Min(550,SystemParameters.WorkArea.Height-180));
-        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(85,Math.Min(355,SystemParameters.WorkArea.Height-454));
+        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(75,Math.Min(330,SystemParameters.WorkArea.Height-515));
     }
     void ClearCalendar(bool keepFilters=false){
+        ResetBatch();
         meetings.Clear();calendarRows.Clear();selectedMeeting=null;loadedRange=null;
         loadedCalendars=skippedCalendars=0;
         if(!keepFilters){
@@ -120,6 +126,7 @@ partial class Desktop {
     }
     void ListCalendar(bool titleOnly=false){
         if(!titleOnly)calendarRows.Clear();
+        visibleEligible.Clear();
         selectedMeeting=null;
         Box("CalNotes").Clear();Box("CalAmount").Clear();
         Show("CalList",true);Show("CalForm",false);
@@ -134,13 +141,16 @@ partial class Desktop {
                 prev=item.Begin.Date;
                 rows.Children.Add(new TextBlock{Text=prev.ToString("ddd, dd MMM yyyy"),FontWeight=FontWeights.SemiBold,Margin=new Thickness(4,9,0,5)});
             }
-            Button existing;
-            if(calendarRows.TryGetValue(item,out existing)){rows.Children.Add(existing);continue;}
+            DockPanel existing;
+            if(calendarRows.TryGetValue(item,out existing)){
+                if(((CheckBox)existing.Children[0]).IsEnabled)visibleEligible.Add(item);
+                rows.Children.Add(existing);continue;
+            }
             var day=item.Begin.Date<loadedRange.From?loadedRange.From:item.Begin.Date;
             var key=item.Key(day);
             string badge=item.Cancelled?"Cancelled":item.Begin.Date>DateTime.Today?"Upcoming":item.Begin.Date!=item.LastDay?"Multi-day":
                 s.Imported.ContainsKey(key)?"Added":s.Queue.Any(c=>c.CalendarKey==key)?"Pending":item.Minutes+" min";
-            var row=new StackPanel{Width=330};
+            var row=new StackPanel{Width=298};
             var heading=new DockPanel();
             var tag=new TextBlock{Text=badge,FontSize=12,Margin=new Thickness(8,0,0,0)};
             tag.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
@@ -154,8 +164,11 @@ partial class Desktop {
                 source.SetResourceReference(TextBlock.ForegroundProperty,"Accent");row.Children.Add(source);
             }
             var button=new Button{Content=row,Margin=new Thickness(0,2,0,3),Padding=new Thickness(8,10,8,10)};
-            button.Click+=(a,b)=>SelectAppointment(item);calendarRows[item]=button;rows.Children.Add(button);
+            button.Click+=(a,b)=>SelectAppointment(item);
+            var holder=BatchRow(item,button);
+            calendarRows[item]=holder;rows.Children.Add(holder);
         }
+        UpdateBatchSelection();
         string status=loadedCalendars==0?"No matching calendar. Check the name shown in Outlook.":
             meetings.Count==0?"No events in this range.":shown==0?"No matching event titles. Clear or change the search.":
             (query==""?shown.ToString():shown+" of "+meetings.Count)+(meetings.Count==1?" event":" events")+
@@ -165,6 +178,7 @@ partial class Desktop {
             (shown>0&&api==null&&!preview?" Connect to Harvest to assign time.":"");
     }
     void SelectAppointment(Appointment item){
+        Show("BatchFeedback",false);
         Notice(null);selectedMeeting=item;
         Show("CalList",false);Show("CalForm",true);
         L("CalSubject").Text=item.Title;

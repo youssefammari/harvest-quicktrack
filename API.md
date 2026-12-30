@@ -40,3 +40,9 @@ The Calendar button reads only. The explicit save action uses the same personal 
 ## AI-assisted notes
 
 Draft generation makes no Harvest API request. The project and task are used as local context. Once approved, the draft enters the existing notes field. Only the ordinary user-initiated timer, manual save or calendar submission can include it in a Harvest write. The model cannot set IDs, dates, durations, or API operations. Local AI installation uses independent HTTPS downloads without Harvest credentials.
+
+## Multiple event submission
+
+QuickTrack validates every selected occurrence before writing the group to the local queue. Each entry has its own calendar key, local spent_date, notes and duration. For duration accounts 120 minutes becomes 2 hours per entry. For timestamp accounts each event uses its own started_time and a calculated ended_time. The review total is never sent as the duration of an individual entry.
+
+A single local save persists the group before synchronization. A failed local save rolls back the additions in memory. The normal synchronization loop checks for existing entries on each date before sending a separate POST for that event. Each acknowledged import has its own receipt. The remote writes are independent. A connection failure can leave part of a group pending. The existing uncertain-delivery safeguard prevents automatic replay of an unconfirmed POST. Review unresolved entries in the tracker.

@@ -1,18 +1,31 @@
-# Harvest QuickTrack 1.4.2
+﻿# Harvest QuickTrack 1.5.0
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
-## Windows downloads
+## Windows download
 
-**Already using 1.3, 1.4 or 1.4.1?** Exit QuickTrack from the tray and [download the 1.4.2 updater](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/QuickTrack-Update-1.4.2.exe). It checks your existing copy before updating. If you're still on 1.2, [update to 1.3 first](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.3.0/QuickTrack-Update-1.2-to-1.3.exe).
+[Download the portable Windows x64 app](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.5.0/HarvestQuickTrack-1.5.0.exe) · [SHA-256 checksum](SHA256SUMS-1.5.0.txt)
 
-[Portable EXE](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/HarvestQuickTrack-1.4.2.exe) · [MSI installer](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/QuickTrackSetup.msi) · [SHA-256 checksums](SHA256SUMS-1.4.2.txt)
+The 1.5.0 download is an unsigned portable executable. Exit the existing public edition from the tray and run this file from a stable folder. The public edition uses the same local settings and saved credentials as 1.4.2. Avoid running both copies together.
 
-The Windows 10/11 x64 packages are unsigned. Version 1.4.2 adds calendar name and meeting title filters, manual meetings and inline suggestions for time entry notes.
+Version 1.5 lets you select multiple Outlook events, assign them to one project and task, and set minutes per event. Each entry keeps its own date. The installer and update executables from older versions in this repository are for prior releases only.
 
 ![QuickTrack compact mode with sample data](screenshots/compact.png)
 
 [Dark theme](screenshots/preview.png) · [Light theme](screenshots/light.png) · [Project reports](screenshots/report.png)
+
+## Assign several calendar events at once
+
+1. Open **Calendar**, choose a date range and search by event title or calendar name. To try this in demo mode, load a custom range from two days ago through today and search for `review`.
+2. Check individual meetings or click **Select all** to select eligible results. **Clear** deselects them. Changing the event title search removes hidden selections. Reloading calendars or changing the date range clears the selection.
+3. Click **Assign events** and choose one project and task. Type **120** in **Minutes each** to give every event two hours. Three meetings produce three separate two-hour entries, totaling six hours. Leave the field empty to keep each event’s duration.
+4. Review the total, dates and notes. Each note starts with the meeting title and can be edited independently. Same-day meetings with identical titles include their start times to distinguish them. **Back** discards your assignment edits and keeps the selection.
+5. Choose **Add entries to Harvest** or **Queue entries for Harvest**. Each event creates a separate entry on its original local date. After submission, check how many were added or are pending. If sync stops, return to the tracker and review pending entries before retrying.
+
+![Selected search results](screenshots/batch-select.png)
+![Review three meetings with 120 minutes each](screenshots/batch-review.png)
+
+Only enter time actually worked. The minutes override accepts whole numbers from 1 through 1,440. On accounts that require timestamps, each meeting keeps its own start time and the shared minutes determine its end. Choose a shorter duration or handle the event separately if the interval reaches midnight. All-day events need explicit minutes on duration accounts. Handle all-day events on timestamp accounts and multi-day meetings individually. Future dates, cancelled meetings, and already added or pending occurrences cannot be selected.
 
 ## Built-in descriptions
 
@@ -63,7 +76,7 @@ Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repos
 ## Install and connect
 
 1. Use a Windows 10 or 11 x64 PC with .NET Framework 4.8 or later. The files are unsigned. Follow your company’s software approval and personal access token policies before running them.
-2. Run **QuickTrackSetup.msi** and launch **Harvest QuickTrack** from Start. The installer targets the current user under `%LOCALAPPDATA%\Programs\Harvest QuickTrack`. Alternatively run **HarvestQuickTrack-1.4.2.exe** directly from a stable folder. Use one copy at a time.
+2. Run **HarvestQuickTrack-1.5.0.exe** directly from a stable folder. Use one copy at a time.
 3. In the wizard, open [Harvest developer settings](https://id.getharvest.com/developers) and create a personal access token if your organization permits it. Leave Account ID blank for automatic discovery and paste the token into the app. If prompted, enter the numeric Harvest account ID for your workspace. Keep the token private. Press **Verify and connect**. If the company blocks tokens, consult your Harvest administrator.
 4. Ensure the Windows date, time zone and Harvest profile time zone agree. Verify assignments and totals. Start and stop a legitimate work session, then use Sync to confirm the entry. No ongoing browser session is required.
 
@@ -102,7 +115,7 @@ Before removing the app, finish local tracking, sync pending changes, disable st
 
 Extract the source ZIP. From Windows PowerShell in that folder run `.\build.ps1` under your organization’s script execution policy. It uses the in-box Framework64 compiler, Windows Installer COM and makecab. Outputs go to dist. The build compiles and runs Tests.exe with simulated HTTP, encrypted test files and rendered sample views. The optional `.\Tests.exe --shell` also opens an invisible preview and briefly initializes a tray icon. Tests use no company credentials. See Architecture.md and API.md.
 
-This is an unsigned release candidate. 59 checks passed with simulated Outlook appointments and Harvest responses, including Windows UI checks, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live Outlook calendar collection, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
+This is an unsigned release candidate. 143 checks passed with simulated Outlook appointments and Harvest responses, including Windows UI checks, as did MSI administrative extraction and payload comparison. A normal install/uninstall cycle, live Outlook calendar collection, live company authentication, actual timesheet writes, startup after reboot and company endpoint security compatibility remain unverified.
 
 
 
@@ -114,12 +127,12 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-## Upgrade from 1.3, 1.4 or 1.4.1
+## Local updater builds for 1.3 through 1.4.2
 
-Save edits and exit from the tray. Run QuickTrack-Update-1.4.2.exe for the edition you currently have. Choose the original executable if it is not detected. Keep the account connected. The updater checks the original binary and refuses a mismatched edition. Portable updates retain the file name and save a backup beside it. Windows Installer installations use an in-place reinstall. Only the package and upgrade command were tested for MSI installations. Reopen the same shortcut and open Calendar to find the new filters.
+These instructions apply to locally built updater packages. Save edits and exit QuickTrack from the tray before running a local updater. Choose the original executable if it is not detected. Keep the account connected. The updater checks the original binary and refuses a mismatched edition. Portable updates retain the file name and save a backup beside it. Windows Installer installations use an in-place reinstall. Only the package and upgrade command were tested for MSI installations. Reopen the same shortcut and open Calendar to find the selection boxes.
 
 Use the updater only with the matching public edition.
 
 ### Build the updater
 
-After running build.ps1, run build-updater.ps1. The updater embeds the executable and MSI. Supply -Original with the path to an original 1.3, 1.4 or 1.4.1 release executable to test portable replacement and rollback using disposable copies.
+After running build.ps1, run build-updater.ps1. The updater embeds the executable and MSI. Supply -Original with the path to an original 1.3, 1.4, 1.4.1 or 1.4.2 release executable to test portable replacement and rollback using disposable copies.

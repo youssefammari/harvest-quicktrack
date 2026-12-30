@@ -27,6 +27,29 @@ PASS event POST contains only reviewed data
 PASS import receipt persisted
 PASS confirmed deletion permits reimport
 PASS calendar timestamp account
+PASS blank override preserves individual durations
+PASS invalid batch minutes -1
+PASS invalid batch minutes 1.5
+PASS invalid batch minutes 1441
+PASS invalid batch minutes 2h
+PASS duplicate occurrence blocked within plan
+PASS same-day repeated titles show distinct start times
+PASS ambiguous equal entries require distinct notes
+PASS cancelled meeting blocked before writing
+PASS future and multi-day events excluded
+PASS timestamp batch uses each meeting start
+PASS timestamp overflow blocked
+PASS local save failure rolls back entire group
+PASS offline group recovers with distinct receipts
+PASS pending imports protected
+PASS duplicate preflight uses occurrence day
+PASS separate dated Harvest POST with shared assignment
+PASS interruption keeps only unfinished batch items queued
+PASS duplicate preflight uses occurrence day
+PASS separate dated Harvest POST with shared assignment
+PASS duplicate preflight uses occurrence day
+PASS separate dated Harvest POST with shared assignment
+PASS reconnect finishes remaining entries without duplicates
 PASS unlinked ID detected after profile 404
 PASS week boundary
 PASS timestamp format
@@ -102,6 +125,19 @@ PASS clear title restores all dates and events
 PASS event submitted on occurrence date
 PASS already added event disabled
 PASS clear calendar and searches on return
+PASS three matching meetings on different dates
+PASS checking one event does not open single form
+PASS select all limited to title matches
+PASS hidden selections removed
+PASS review original durations requires project and task
+PASS back keeps filter and selected meetings
+PASS zero duration blocked
+PASS 120 minutes each produces six hours across three events
+PASS three individual two-hour entries on their original dates
+PASS per-event note edits
+PASS saved events cannot be checked again
+PASS select all skips already imported occurrences
+PASS range change clears selection
 PASS tray initialized
 PASS compact window after animation
 PASS window, picker, preferences and animations

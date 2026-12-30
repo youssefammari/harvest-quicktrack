@@ -168,7 +168,7 @@ partial class Desktop {
         Tests.Assert(loadedCalendars==2 && meetings.Count==2 && results.Children.Count==2,"combined folder and title filters");
         Box("CalTitle").Text="arch";
         Snapshot("calendar-filter.png");
-        ((System.Windows.Controls.Button)results.Children[1]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        ((System.Windows.Controls.Button)((System.Windows.Controls.DockPanel)results.Children[1]).Children[1]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         Tests.Assert(selectedMeeting.CalendarName=="Cloud team" && selectedMeeting.Title=="Cloud architecture review","filtered row selects original occurrence");
         B("CalBack").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         Tests.Assert(TitleFilter=="arch" && CalendarName=="TeAm" && results.Children.Count==2,"back preserves both filters");
@@ -234,9 +234,9 @@ class Tests {
             Store.Root=Path.GetFullPath("test-cache");
             CheckDescriptions().GetAwaiter().GetResult();
             CheckReport();
-            CheckCalendar().GetAwaiter().GetResult();
+            CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
-            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
+            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
             return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }

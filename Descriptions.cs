@@ -69,7 +69,7 @@ static class Descriptions {
     public static async Task Setup(IProgress<int> progress,CancellationToken token){
         Directory.CreateDirectory(Folder);
         using(var http=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false})){
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/1.4.2");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/1.5.0");
             await Download(http,EngineUrl,Engine,EngineSize,EngineHash,0,progress,token);
             await Download(http,ModelUrl,Model,ModelSize,ModelHash,EngineSize,progress,token);
         }
