@@ -10,7 +10,12 @@ partial class Desktop {
     readonly string[] ranges={"Today","Week","Month","Custom"};
     string calendarPeriod="Today";
     CalendarRange loadedRange;
+    int loadedCalendars, skippedCalendars;
+    bool clearingFilters;
+    string CalendarName {get{return Box("CalName").Text.Trim();}}
+    string TitleFilter {get{return Box("CalTitle").Text.Trim();}}
     List<Appointment> meetings=new List<Appointment>();
+    readonly Dictionary<Appointment,Button> calendarRows=new Dictionary<Appointment,Button>();
     Appointment selectedMeeting;
     ComboBox calProjects,calTasks,calDay;
     DatePicker calFrom,calThrough;
@@ -23,6 +28,25 @@ partial class Desktop {
         Bind("Calendar",OpenCalendar);Bind("CalendarSetup",OpenCalendar);
         foreach(var item in ranges){string period=item;Bind("Cal"+item,()=>SwitchRange(period));}
         Bind("CalLoad",()=>Run(LoadCalendar));
+        Bind("CalClearName",()=>{Box("CalName").Clear();Run(LoadCalendar);});
+        Bind("CalClearTitle",()=>{Box("CalTitle").Clear();Box("CalTitle").Focus();});
+        Box("CalName").KeyDown+=(o,e)=>{
+            if(e.Key==System.Windows.Input.Key.Enter){e.Handled=true;Run(LoadCalendar);}
+        };
+        Box("CalName").TextChanged+=(o,e)=>{
+            Show("CalNameHint",Box("CalName").Text.Length==0);
+            Show("CalClearName",Box("CalName").Text.Length>0);
+            if(clearingFilters)return;
+            ClearCalendar(true);Notice(null);
+            B("CalLoad").Content="Load events";
+            L("CalStatus").Text="Press Enter or Load events to apply the calendar name.";
+        };
+        Box("CalTitle").TextChanged+=(o,e)=>{
+            Show("CalTitleHint",Box("CalTitle").Text.Length==0);
+            Show("CalClearTitle",Box("CalTitle").Text.Length>0);
+            if(clearingFilters||loadedRange==null||selectedMeeting!=null)return;
+            ListCalendar(true);Find<ScrollViewer>("CalScroll").ScrollToTop();
+        };
         Bind("CalBack",()=>{if(selectedMeeting==null)Home();else {Notice(null);ListCalendar();}});
         Bind("CalSave",()=>Run(SaveAppointment));
         calProjects.SelectionChanged+=(o,e)=>{
@@ -32,10 +56,16 @@ partial class Desktop {
         };
         calDay.SelectionChanged+=(o,e)=>SetEventDay();
         Find<ScrollViewer>("CalForm").MaxHeight=Math.Max(210,Math.Min(550,SystemParameters.WorkArea.Height-180));
-        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(140,Math.Min(360,SystemParameters.WorkArea.Height-360));
+        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(85,Math.Min(355,SystemParameters.WorkArea.Height-454));
     }
-    void ClearCalendar(){
-        meetings.Clear();selectedMeeting=null;loadedRange=null;
+    void ClearCalendar(bool keepFilters=false){
+        meetings.Clear();calendarRows.Clear();selectedMeeting=null;loadedRange=null;
+        loadedCalendars=skippedCalendars=0;
+        if(!keepFilters){
+            clearingFilters=true;
+            try{Box("CalName").Clear();Box("CalTitle").Clear();}
+            finally{clearingFilters=false;}
+        }
         Find<StackPanel>("CalEvents").Children.Clear();
         foreach(var name in new[]{"CalSubject","CalBy","CalWhen","CalRange","CalStatus","CalHelp"})L(name).Text="";
         Box("CalNotes").Clear();Box("CalAmount").Clear();
@@ -48,11 +78,11 @@ partial class Desktop {
     }
     void ResetCustom(){
         if(calendarPeriod!="Custom")return;
-        ClearCalendar();L("CalRange").Text="Choose both dates";L("CalStatus").Text="Both dates are included. Click Load events.";
+        ClearCalendar(true);L("CalRange").Text="Choose both dates";L("CalStatus").Text="Both dates are included. Click Load events.";
     }
     void SwitchRange(string period){
         if(busy)return;
-        calendarPeriod=period;Notice(null);ClearCalendar();
+        calendarPeriod=period;Notice(null);ClearCalendar(true);
         Show("CalList",true);Show("CalForm",false);Show("CalDates",period=="Custom");
         foreach(var name in ranges){
             var b=B("Cal"+name);
@@ -63,38 +93,49 @@ partial class Desktop {
         B("CalLoad").Content=period=="Custom"?"Load events":"Refresh";
         if(period=="Custom")ResetCustom();else Run(LoadCalendar);
     }
-    static List<Appointment> SampleEvents(){
+    static CalendarResult SampleEvents(CalendarRange range,string query){
         var day=DateTime.Today;
         var items=new List<Appointment>();
         string[] labels={"Morning stand-up","Cloud architecture review","Incident follow-up"};
-        for(int i=-3;i<=3;i++)for(int j=0;j<labels.Length;j++){
+        var names=new[]{"Calendar","Cloud team","Security team"}.Where(n=>query==""?n=="Calendar":CalendarResult.Matches(n,query)).ToList();
+        foreach(var name in names)for(int i=-3;i<=3;i++)for(int j=0;j<labels.Length;j++){
+            if(name=="Cloud team" && j!=1 || name=="Security team" && j!=2)continue;
             var start=day.AddDays(i).AddHours(9+j*3);int mins=new[]{15,60,45}[j];
-            items.Add(new Appointment{Uid="demo"+j,Subject=labels[j],Start=start.ToString("s"),End=start.AddMinutes(mins).ToString("s"),Minutes=mins,Organizer=new[]{"Alex Morgan","Taylor Chen","Sam Rivera"}[j]});
+            items.Add(new Appointment{CalendarName=name,Uid="demo"+name+j,Subject=labels[j],Start=start.ToString("s"),End=start.AddMinutes(mins).ToString("s"),Minutes=mins,Organizer=new[]{"Alex Morgan","Taylor Chen","Sam Rivera"}[j]});
         }
-        return items;
+        return new CalendarResult{Calendars=names.Count,Events=items.Where(range.Includes).OrderBy(x=>x.Begin).ToList()};
     }
     async Task LoadCalendar(){
-        ClearCalendar();
+        ClearCalendar(true);
         var range=CalendarRange.Make(calendarPeriod,s,DateTime.Today,calFrom.SelectedDate,calThrough.SelectedDate);
         L("CalRange").Text=range.From.ToString("dd MMM yyyy")+(range.From.AddDays(1)==range.Until?"":" – "+range.Until.AddDays(-1).ToString("dd MMM yyyy"));
-        L("CalStatus").Text="Reading your default Outlook calendar…";L("State").Text=preview?"Preview":"Outlook";
+        L("CalStatus").Text=CalendarName==""?"Reading your default Outlook calendar…":"Reading matching Outlook calendars…";L("State").Text=preview?"Preview":"Outlook";
         try{
-            meetings=preview?SampleEvents().Where(range.Includes).ToList():await OutlookReader.Load(range);
+            var result=preview?SampleEvents(range,CalendarName):await OutlookReader.Load(range,CalendarName);
+            loadedCalendars=result.Calendars;skippedCalendars=result.Skipped;meetings=result.Events;
+            B("CalLoad").Content=calendarPeriod=="Custom"?"Load events":"Refresh";
             loadedRange=range;ListCalendar();
             Find<ScrollViewer>("CalScroll").ScrollToTop();
         }catch{L("CalStatus").Text="No events loaded. Check Outlook and try again.";throw;}
     }
-    void ListCalendar(){
+    void ListCalendar(bool titleOnly=false){
+        if(!titleOnly)calendarRows.Clear();
         selectedMeeting=null;
         Box("CalNotes").Clear();Box("CalAmount").Clear();
         Show("CalList",true);Show("CalForm",false);
         var rows=Find<StackPanel>("CalEvents");rows.Children.Clear();
         DateTime prev=DateTime.MinValue;
+        int shown=0;
+        string query=TitleFilter;
         foreach(var item in meetings){
+            if(!CalendarResult.Matches(item.Title,query))continue;
+            shown++;
             if(item.Begin.Date!=prev){
                 prev=item.Begin.Date;
                 rows.Children.Add(new TextBlock{Text=prev.ToString("ddd, dd MMM yyyy"),FontWeight=FontWeights.SemiBold,Margin=new Thickness(4,9,0,5)});
             }
+            Button existing;
+            if(calendarRows.TryGetValue(item,out existing)){rows.Children.Add(existing);continue;}
             var day=item.Begin.Date<loadedRange.From?loadedRange.From:item.Begin.Date;
             var key=item.Key(day);
             string badge=item.Cancelled?"Cancelled":item.Begin.Date>DateTime.Today?"Upcoming":item.Begin.Date!=item.LastDay?"Multi-day":
@@ -108,18 +149,27 @@ partial class Desktop {
             row.Children.Add(heading);
             var info=new TextBlock{Text=item.Times+(String.IsNullOrEmpty(item.Organizer)?"":"  ·  "+item.Organizer),TextTrimming=TextTrimming.CharacterEllipsis,FontSize=12,FontWeight=FontWeights.Normal,Margin=new Thickness(0,4,0,0)};
             info.SetResourceReference(TextBlock.ForegroundProperty,"Muted");row.Children.Add(info);
+            if(CalendarName!=""){
+                var source=new TextBlock{Text=item.CalendarName,ToolTip=item.CalendarName,FontSize=12,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(0,3,0,0)};
+                source.SetResourceReference(TextBlock.ForegroundProperty,"Accent");row.Children.Add(source);
+            }
             var button=new Button{Content=row,Margin=new Thickness(0,2,0,3),Padding=new Thickness(8,10,8,10)};
-            button.Click+=(a,b)=>SelectAppointment(item);rows.Children.Add(button);
+            button.Click+=(a,b)=>SelectAppointment(item);calendarRows[item]=button;rows.Children.Add(button);
         }
-        L("CalStatus").Text=(preview?"Sample calendar  ·  ":"")+(meetings.Count==0?"No events in this range.":meetings.Count+" events. Select an event to review its time.")+
-            (api==null&&!preview?" Connect to Harvest to assign time.":"");
+        string status=loadedCalendars==0?"No matching calendar. Check the name shown in Outlook.":
+            meetings.Count==0?"No events in this range.":shown==0?"No matching event titles. Clear or change the search.":
+            (query==""?shown.ToString():shown+" of "+meetings.Count)+(meetings.Count==1?" event":" events")+
+            (CalendarName==""?"":"  ·  "+loadedCalendars+(loadedCalendars==1?" calendar":" calendars"));
+        L("CalStatus").Text=(preview?"Sample  ·  ":"")+status+
+            (skippedCalendars==0?"":"  ·  Some calendars were unavailable.")+
+            (shown>0&&api==null&&!preview?" Connect to Harvest to assign time.":"");
     }
     void SelectAppointment(Appointment item){
         Notice(null);selectedMeeting=item;
         Show("CalList",false);Show("CalForm",true);
         L("CalSubject").Text=item.Title;
         L("CalWhen").Text=item.Begin.ToString("dd MMM yyyy HH:mm")+" – "+item.Finish.ToString(item.Begin.Date==item.Finish.Date?"HH:mm":"dd MMM yyyy HH:mm")+"  ·  "+item.Minutes+" min";
-        L("CalBy").Text=String.IsNullOrEmpty(item.Organizer)?"Organizer unavailable":"Organized by "+item.Organizer;
+        L("CalBy").Text=(CalendarName==""?"":item.CalendarName+"  ·  ")+(String.IsNullOrEmpty(item.Organizer)?"Organizer unavailable":"Organized by "+item.Organizer);
         calProjects.ItemsSource=s.Picks.GroupBy(x=>x.P.id).Select(g=>g.First()).OrderBy(x=>x.Label).ToList();
         calProjects.SelectedIndex=-1;calTasks.SelectedIndex=-1;
         Box("CalNotes").Text=(item.Subject??"").Replace('\r',' ').Replace('\n',' ');
@@ -159,3 +209,4 @@ partial class Desktop {
         }finally{ListCalendar();}
     }
 }
+

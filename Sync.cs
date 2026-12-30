@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -26,6 +26,7 @@ class Change {
     }
 }
 class Workspace {
+    public int AiLanguage,AiStyle; public bool AdvancedWriter;
     public Dictionary<string,long> Imported=new Dictionary<string,long>();
     public void RecordImport(Change change,Entry result){
         if(change.Kind=="delete"){
@@ -146,3 +147,4 @@ class Sync {
         save();
     }
 }
+

@@ -42,3 +42,4 @@ try {
  Invoke-InstallerMethod $db Commit
  Write-Output "Built $msi"
 } finally {Pop-Location}
+

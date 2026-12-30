@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -8,7 +8,7 @@ partial class Desktop {
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr handle,int id);
     void Reveal(){w.Show();w.Activate();Fit();}
     void Exit(){if(!busy)w.Close();else Notice("Wait for the current operation to finish.");}
-    void Trigger(){if(api!=null||preview){if(Find<System.Windows.Controls.StackPanel>("MainPanel").Visibility==Visibility.Visible)Run(()=>Toggle(false));else Reveal();}else Reveal();}
+    void Trigger(){if(DraftOpen){Reveal();return;}if(api!=null||preview){if(Find<System.Windows.Controls.StackPanel>("MainPanel").Visibility==Visibility.Visible)Run(()=>Toggle(false));else Reveal();}else Reveal();}
     void Shell(){
         var handle=new WindowInteropHelper(w).Handle;
         if(!preview){

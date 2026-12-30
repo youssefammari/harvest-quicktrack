@@ -177,3 +177,6 @@ partial class Desktop {
         s.Stars.Add("1/1");return s;
     }
 }
+
+
+

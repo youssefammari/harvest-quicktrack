@@ -1,0 +1,107 @@
+PASS refuse insecure redirects
+PASS corrupt download rejected
+PASS verified file promoted
+PASS UTF-8 subprocess pipe and response cleanup
+PASS neutralize special tokens
+PASS reject echoed control tokens
+PASS full month plus cross-year week
+PASS same-name projects, repeated entries and duplicate IDs
+PASS week and month totals
+PASS incomplete offline month blocked
+PASS leap month and empty periods
+PASS calendar leap month
+PASS calendar week preference
+PASS invalid dates rejected
+PASS partial accent-insensitive folder lookup, duplicate links and restricted folders
+PASS literal bracket search in Outlook
+PASS exact calendar search with inactive Explorer fallback
+PASS wildcards are literal and missing calendars never fall back to default
+PASS title search ignores accents and treats wildcard characters literally
+PASS PowerShell JSON, recurrence and exclusive boundaries
+PASS recurrence identity and minutes
+PASS overnight day split
+PASS all-day work requires explicit hours
+PASS queued occurrence protected
+PASS check event date before POST
+PASS event POST contains only reviewed data
+PASS import receipt persisted
+PASS confirmed deletion permits reimport
+PASS calendar timestamp account
+PASS unlinked ID detected after profile 404
+PASS week boundary
+PASS timestamp format
+PASS member setup with company missing
+PASS member setup with company restricted
+PASS specific profile failure
+PASS foreign account blocked without company access
+PASS incomplete company profile blocked
+PASS invalid credentials
+PASS user and week configuration
+PASS user-scoped report pagination with Sunday week start
+PASS assignment pages
+PASS protected timer recovery
+PASS offline stop creates completed duration
+PASS failed preflight stays retryable
+PASS own entries only
+PASS manual create
+PASS reconnect drains queue
+PASS match blocks duplicate
+PASS timer create omits duration
+PASS stop endpoint
+PASS timestamp edit
+PASS delete endpoint
+PASS uncertain write never replayed
+PASS translucent window pixels
+PASS live background transparency
+PASS appearance preferences
+PASS report screen
+PASS start from full assignment list
+PASS widget starts selected task
+PASS widget stops timer
+PASS manual form
+PASS instant built-in draft without setup
+PASS preserves user edits
+PASS cancel leaves original notes untouched
+PASS blank inline meeting
+PASS clean meeting subject and preserve facts
+PASS draft without dependency or automatic write
+PASS reordered label matched by example
+PASS near-match label recognized
+PASS unfamiliar identifiers and negative measurements kept
+PASS French activity label
+PASS short mode title only
+PASS technical task context
+PASS client wording
+PASS manual meeting uses only selected context
+PASS suggestion waits for approval
+PASS edited meeting opens time form without saving
+PASS language, style and task context
+PASS editing notes keeps hours and date
+PASS reject drafts without facts
+PASS failure does not overwrite notes
+PASS cancelled response cannot replace the next draft
+PASS today event list
+PASS live partial event search keeps the full collection
+PASS clear empty state after title miss
+PASS changing calendar clears stale results
+PASS combined folder and title filters
+PASS filtered row selects original occurrence
+PASS back preserves both filters
+PASS week keeps filters
+PASS month keeps filters
+PASS missing calendar distinguished from empty title search
+PASS clear calendar restores default and keeps title
+PASS inclusive custom range
+PASS custom date groups contain matches only
+PASS select project, task and duration
+PASS instant Outlook draft in calendar
+PASS Outlook drafts omit organizer and preserve notes
+PASS Outlook keeps event and assignment
+PASS search remains after save
+PASS clear title restores all dates and events
+PASS event submitted on occurrence date
+PASS already added event disabled
+PASS clear calendar and searches on return
+PASS tray initialized
+PASS compact window after animation
+PASS window, picker, preferences and animations

@@ -25,7 +25,7 @@ class CalendarRange {
     public bool Includes(Appointment e){return e.Begin<Until && e.Finish>From && e.Finish>e.Begin;}
 }
 class Appointment {
-    public string Subject,Start,End,Organizer,Uid;
+    public string Subject,Start,End,Organizer,Uid,CalendarName;
     public int Minutes;
     public bool AllDay,Cancelled;
     public DateTime Begin {get{return Parse(Start);}}
@@ -72,15 +72,23 @@ class Appointment {
         return c;
     }
 }
+class CalendarResult {
+    public List<Appointment> Events;
+    public int Calendars,Skipped;
+    public static bool Matches(string value,string query){
+        return CultureInfo.InvariantCulture.CompareInfo.IndexOf(value??"",(query??"").Trim(),
+            CompareOptions.IgnoreCase|CompareOptions.IgnoreNonSpace)>=0;
+    }
+}
 static class OutlookReader {
     internal static string Script(){
         using(var file=Assembly.GetExecutingAssembly().GetManifestResourceStream("OutlookCalendar.ps1"))
         using(var reader=new StreamReader(file))return reader.ReadToEnd();
     }
-    public static Task<List<Appointment>> Load(CalendarRange range){
-        return Task.Run(()=>Read(range,Script()));
+    public static Task<CalendarResult> Load(CalendarRange range,string calendarName){
+        return Task.Run(()=>Read(range,Script(),calendarName));
     }
-    internal static List<Appointment> Read(CalendarRange range,string script){
+    internal static CalendarResult Read(CalendarRange range,string script,string calendarName=""){
         var psi=new ProcessStartInfo{
             FileName=Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
             Arguments="-NoLogo -NoProfile -NonInteractive -STA -Command \""+script.Replace("\"","\\\"")+"\"",
@@ -88,6 +96,7 @@ static class OutlookReader {
         };
         psi.EnvironmentVariables["QUICKTRACK_FROM"]=Workspace.Date(range.From);
         psi.EnvironmentVariables["QUICKTRACK_UNTIL"]=Workspace.Date(range.Until);
+        psi.EnvironmentVariables["QUICKTRACK_CALENDAR"]=calendarName.Trim();
         try{
             using(var proc=Process.Start(psi)){
                 var data=proc.StandardOutput.ReadToEndAsync();
@@ -97,10 +106,12 @@ static class OutlookReader {
                     throw new Problem("Outlook timed out. Open classic Outlook, check for prompts, then retry with a shorter date range.");
                 }
                 if(proc.ExitCode==12)throw new Problem("Over 5,000 appointments. Choose a shorter custom range.");
-                if(proc.ExitCode!=0 || errors.Result.Length!=0)throw new Problem("Cannot read the default calendar. Open classic Outlook with a signed-in profile and allow calendar access, then refresh.");
-                var rows=Store.Json.Deserialize<List<Appointment>>(data.Result);
-                if(rows==null)throw new Problem("Outlook returned no calendar data. Try Refresh.");
-                return rows.Where(range.Includes).OrderBy(x=>x.Begin).GroupBy(x=>x.Key(x.Begin)).Select(g=>g.First()).ToList();
+                if(proc.ExitCode==13)throw new Problem("Open a classic Outlook window with your calendars visible, then load events again.");
+                if(proc.ExitCode!=0 || errors.Result.Length!=0)throw new Problem("Cannot read Outlook calendars. Check your profile and calendar access, then try again.");
+                var result=Store.Json.Deserialize<CalendarResult>(data.Result);
+                if(result==null || result.Events==null)throw new Problem("Outlook returned no calendar data. Try Refresh.");
+                result.Events=result.Events.Where(range.Includes).OrderBy(x=>x.Begin).GroupBy(x=>x.Key(x.Begin)).Select(g=>g.First()).ToList();
+                return result;
             }
         }catch(Problem){throw;}
         catch(Exception){throw new Problem("Calendar unavailable. Check classic Outlook and Windows PowerShell on this PC.");}

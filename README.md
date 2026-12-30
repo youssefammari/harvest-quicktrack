@@ -1,31 +1,52 @@
-# Harvest QuickTrack 1.3
+# Harvest QuickTrack 1.4.2
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
+
+## Windows downloads
+
+**Already using 1.3, 1.4 or 1.4.1?** Exit QuickTrack from the tray and [download the 1.4.2 updater](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/QuickTrack-Update-1.4.2.exe). It checks your existing copy before updating. If you're still on 1.2, [update to 1.3 first](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.3.0/QuickTrack-Update-1.2-to-1.3.exe).
+
+[Portable EXE](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/HarvestQuickTrack-1.4.2.exe) · [MSI installer](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.4.2/QuickTrackSetup.msi) · [SHA-256 checksums](SHA256SUMS-1.4.2.txt)
+
+The Windows 10/11 x64 packages are unsigned. Version 1.4.2 adds calendar name and meeting title filters, manual meetings and inline suggestions for time entry notes.
 
 ![QuickTrack compact mode with sample data](screenshots/compact.png)
 
 [Dark theme](screenshots/preview.png) · [Light theme](screenshots/light.png) · [Project reports](screenshots/report.png)
 
-## Windows downloads
+## Built-in descriptions
 
-**Already on 1.2?** [Download the offline updater](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrack-Update-1.2-to-1.3.exe) · [Upgrade instructions](#upgrade-from-12)
+Choose a project and task. Select **Improve notes** for a task or Outlook event, or **Manual meeting** for an unscheduled call. Type a title and optional key points. The suggestion updates in the same form. It works immediately offline, including in demo mode.
 
-[Portable EXE](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/HarvestQuickTrack-1.3.0.exe) · [MSI installer](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/main/QuickTrackSetup.msi)
+For example, enter “weekly sync - Cloud security” with “reviewed access controls” and “2 approvals pending” on separate lines. The suggested note reads “Weekly check-in — Cloud security. Reviewed access controls. 2 approvals pending.”
 
-The Windows x64 downloads are unsigned. The portable file is named `HarvestQuickTrack-1.3.0.exe`. Local builds use `HarvestQuickTrack.exe`.
+- Professional retains the title and points. Short keeps only the title. Technical includes the assigned task. Client-facing expands selected abbreviations in the key points.
+- English and French control the recognized activity labels. Other details remain in the original language. The built-in writer uses examples and rules. It cannot translate arbitrary prose, infer decisions or summarize a conversation.
+- Check the suggestion, edit it if needed, then select **Use description**. To resume automatic wording after editing, clear the suggestion and change a point. Cancel discards the draft. A new manual meeting continues to the time form. Review the date and duration before saving. Outlook keeps its selected date and assignment.
+- No draft starts a timer or submits time. Accepted notes are included only when you save or start tracking. The built-in writer uses no network, external application, API key or separate model.
 
-| File | SHA-256 |
-| --- | --- |
-| EXE | `0B3D6D9425A9DE1C9D50507367CA1E7F760708E339DE2AD4DA91FAA10FDDAA76` |
-| MSI | `F6526AB60DFF166D1C774C9DFA8CBD27D7A4D6E33DAACE2953857DD239EE469C` |
-| Updater | `D94159D8663267E988750CC6C89CD2FE065C44D6F0224AF485EE2ECCDA2CB46C` |
+## Optional generative model
 
-## Outlook calendar in 1.3
+For free-form rewriting, enable **Show optional AI model setup** in Preferences, save and reopen **Improve notes**. The separate, optional model requires a one-time 1.15 GB download. The built-in writer works with this option off. The advanced model uses [llama.cpp for Windows](https://github.com/ggml-org/llama.cpp/releases/tag/b13808) with [Qwen2.5 1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). Follow company software policies. The setup validates the downloads and runs the model locally. It uses your entered text, selected project and task names, style and language. Check generated text for errors. Exit the app and remove only the LocalAI subfolder from the data directory below to remove the model. Model outputs were simulated during testing.
 
-1. Open **classic Outlook for Windows** with the profile you want. This feature uses its default calendar and Windows PowerShell 5.1. New Outlook alone is unsupported.
+## Outlook calendar
+
+1. Open **classic Outlook for Windows** with the profile you want. QuickTrack uses Windows PowerShell 5.1 and starts with the default calendar. New Outlook alone is unsupported.
 2. Click **Calendar** beside Reports. Choose Today, Week, Month or Custom. Both custom dates are inclusive. Click **Load events** after picking custom dates. Weeks follow the configured Harvest week start. **View Outlook calendar** on the connection screen lets you check the calendar before linking Harvest.
 3. Pick an occurrence and select its project and task. Review the date, time worked and notes. The subject is copied into notes and can be edited or removed. Outlook and Windows should use the same local time as your Harvest profile.
 4. Choose **Add to Harvest** to submit a completed time entry, or **Queue for Harvest** when offline. Return to the tracker to retry pending changes. An active timer keeps running independently.
+
+### Filter calendars and events
+
+Use **Calendar name** to select an Outlook calendar by its full display name or any part of it. For example, type `team` and press **Enter** or **Load events**. QuickTrack reads all matching calendars in the Outlook calendar navigation pane that your profile can access. The calendar name is shown on each row. An empty name reads only your default calendar. The × button beside the field restores the default and reloads the date range.
+
+Use **Event title** to search the collected meeting titles as you type. For example, `arch` finds “Cloud architecture review”. This search runs on your computer without reloading Outlook. The × button beside the title shows all collected events.
+
+Both searches ignore capitalization and accents and treat wildcard characters literally. You can combine them and switch between Today, Week, Month and Custom. Going back from a meeting or saving an entry keeps your filters. Leaving the calendar view clears the filters and cached calendar results. Filter text and calendar names are excluded from Harvest writes.
+
+If you cannot find a shared calendar, open classic Outlook with the correct profile, verify that it is listed in Calendar and that you have read access, then retry. If some calendars are unavailable, QuickTrack flags the incomplete results. In preview mode, search for `team` to try the two sample calendars.
+
+![Calendar filters on sample events](screenshots/calendar-filter.png)
 
 Future dates and cancelled meetings are view-only. All-day events require an explicit amount. For overnight or multi-day meetings, select each work date separately. The app suggests just the portion on that date. Use minutes for duration accounts and a local start/end interval for timestamp accounts. Review elapsed time for in-progress meetings.
 
@@ -42,7 +63,7 @@ Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repos
 ## Install and connect
 
 1. Use a Windows 10 or 11 x64 PC with .NET Framework 4.8 or later. The files are unsigned. Follow your company’s software approval and personal access token policies before running them.
-2. Run **QuickTrackSetup.msi** and launch **Harvest QuickTrack** from Start. The installer targets the current user under `%LOCALAPPDATA%\Programs\Harvest QuickTrack`. Alternatively run **HarvestQuickTrack.exe** directly from a stable folder. Use one copy at a time.
+2. Run **QuickTrackSetup.msi** and launch **Harvest QuickTrack** from Start. The installer targets the current user under `%LOCALAPPDATA%\Programs\Harvest QuickTrack`. Alternatively run **HarvestQuickTrack-1.4.2.exe** directly from a stable folder. Use one copy at a time.
 3. In the wizard, open [Harvest developer settings](https://id.getharvest.com/developers) and create a personal access token if your organization permits it. Leave Account ID blank for automatic discovery and paste the token into the app. If prompted, enter the numeric Harvest account ID for your workspace. Keep the token private. Press **Verify and connect**. If the company blocks tokens, consult your Harvest administrator.
 4. Ensure the Windows date, time zone and Harvest profile time zone agree. Verify assignments and totals. Start and stop a legitimate work session, then use Sync to confirm the entry. No ongoing browser session is required.
 
@@ -93,20 +114,12 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-## Upgrade from 1.2
+## Upgrade from 1.3, 1.4 or 1.4.1
 
-1. Save any unfinished edits and exit QuickTrack from the tray. Keep the original 1.2 application installed. Do not disconnect the Harvest account.
-2. Run **QuickTrack-Update-1.2-to-1.3.exe**. For portable installations, put the updater next to your old EXE or use **Browse** to choose it.
-3. Check the selected path and click **Update to 1.3**. Reopen QuickTrack from the same shortcut or location after success. If Windows Installer asks for a restart, restart first.
+Save edits and exit from the tray. Run QuickTrack-Update-1.4.2.exe for the edition you currently have. Choose the original executable if it is not detected. Keep the account connected. The updater checks the original binary and refuses a mismatched edition. Portable updates retain the file name and save a backup beside it. Windows Installer installations use an in-place reinstall. Only the package and upgrade command were tested for MSI installations. Reopen the same shortcut and open Calendar to find the new filters.
 
-The unsigned offline updater accepts only the exact 1.2 executable for this edition. It never reads the Harvest token, calendar or time cache. It checks for the running app and refuses a mismatched build. It keeps the portable filename even if it includes “1.2”, so existing shortcuts and startup settings still point to it. Check for **Calendar** in the expanded tracker to identify version 1.3.
-
-Portable updates save a uniquely named `.bak` next to the original and automatically restore it if file verification fails. To roll back manually, exit QuickTrack, move the 1.3 executable aside, then rename the backup to the old executable name. Avoid running 1.2 on a workspace with pending 1.3 calendar entries.
-
-For the original per-user MSI installation the updater uses Windows Installer's in-place reinstall and checks the installed version and binary after success. Its repair source stays in `%LOCALAPPDATA%\QuickTrack Updates\1.3.0`. Portable rollback was tested on copies of the original application. The MSI payload and command were verified without upgrading a live installation.
+Use the updater only with the matching public edition.
 
 ### Build the updater
 
-Run `.\build.ps1` and then `.\build-updater.ps1` in Windows PowerShell. The second script embeds both artifacts from dist and runs packaging checks. Pass `-Original 'path\to\original-1.2.exe'` for replacement and rollback tests on disposable copies. Only a matching original release binary is accepted.
-
-
+After running build.ps1, run build-updater.ps1. The updater embeds the executable and MSI. Supply -Original with the path to an original 1.3, 1.4 or 1.4.1 release executable to test portable replacement and rollback using disposable copies.

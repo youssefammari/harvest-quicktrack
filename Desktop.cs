@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -18,8 +18,8 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 [assembly: AssemblyProduct("Harvest QuickTrack")]
 
 partial class Desktop {
@@ -100,7 +100,7 @@ partial class Desktop {
             if(s.Running()==null||s.Running().Key!=p.Key)Run(()=>Toggle(true));
         };
         Find<DatePicker>("Day").DisplayDateEnd=DateTime.Today;
-        InitCalendar();InitReports();Theme();Home();
+        InitCalendar();InitReports();InitDescriptions();Theme();Home();
     }
     public void Attach(){
         w.SourceInitialized+=(a,b)=>Shell();
@@ -109,7 +109,7 @@ partial class Desktop {
             var pulse=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
             pulse.Tick+=(o,e)=>{
                 Tick();
-                if(!busy && api!=null && DateTime.Now>=next && Find<StackPanel>("MainPanel").Visibility==Visibility.Visible)
+                if(!busy && !DraftOpen && api!=null && DateTime.Now>=next && Find<StackPanel>("MainPanel").Visibility==Visibility.Visible)
                     Run(()=>Refresh(false));
             };
             pulse.Start();
@@ -163,7 +163,7 @@ partial class Desktop {
     }
     const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
     void Settings(){
-        Page("Settings");Check("Light").IsChecked=s.Light;Check("Alerts").IsChecked=s.Alerts;
+        Page("Settings");Check("AdvancedWriter").IsChecked=s.AdvancedWriter;Check("Light").IsChecked=s.Light;Check("Alerts").IsChecked=s.Alerts;
         Find<Slider>("Transparency").Value=s.Transparency;PreviewTheme();
         Show("MemberOptions",s.MemberSettings);
         Check("Intervals").IsChecked=s.Stamps;
@@ -191,7 +191,7 @@ partial class Desktop {
         catch(UnauthorizedAccessException){startupDenied=true;}
         if(s.MemberSettings){s.Stamps=Check("Intervals").IsChecked==true;s.First=(DayOfWeek)Find<ComboBox>("FirstDay").SelectedItem;Cancel();}
         s.Transparency=(int)Find<Slider>("Transparency").Value;
-        s.Light=Check("Light").IsChecked==true;s.Alerts=Check("Alerts").IsChecked==true;s.Goal=goal;Theme();Persist();Home();
+        s.AdvancedWriter=Check("AdvancedWriter").IsChecked==true;s.Light=Check("Light").IsChecked==true;s.Alerts=Check("Alerts").IsChecked==true;s.Goal=goal;Theme();Persist();Home();
         if(startupDenied)Notice("Preferences saved. Windows blocked the startup setting.");
     }
     void Logout(){
@@ -218,7 +218,7 @@ partial class Desktop {
         if(s.MemberSettings)Notice("Connected. Company settings are restricted. Check the week start and time format in Preferences.");
     }
     async void Run(Func<Task> action){
-        if(busy)return;
+        if(busy||DraftOpen)return;
         busy=true;Notice(null);Find<StackPanel>("ReportPanel").IsEnabled=false;
         Find<StackPanel>("CalendarPanel").IsEnabled=false;
         foreach(var n in new[]{"Play","Go","Save","Refresh","Connect","Back","Manual","Cancel"})B(n).IsEnabled=false;

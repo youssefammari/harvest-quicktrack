@@ -1,4 +1,4 @@
-# Harvest API v2 integration
+﻿# Harvest API v2 integration
 
 ## Authentication and identity
 
@@ -33,6 +33,10 @@ Reports use GET time_entries scoped to the verified user. The inclusive range is
 
 ## Calendar time entries
 
-OutlookCalendar.ps1 runs as an embedded resource in a short-lived Windows PowerShell STA. It sorts the default Outlook calendar by Start, expands recurring appointments and restricts results to those overlapping the requested half-open date range. The inclusive end date in the UI is converted to the next midnight. Calendar.cs parses JSON, prepares a per-date change and computes a local fingerprint for the occurrence and work date. CalendarView.cs handles selection and submission. No Graph or Exchange credentials are collected.
+OutlookCalendar.ps1 runs as an embedded resource in a short-lived Windows PowerShell STA. It sorts each selected calendar by Start, expands recurring appointments and restricts results to those overlapping the requested half-open date range. The inclusive end date in the UI is converted to the next midnight. Calendar.cs parses JSON, prepares a per-date change and computes a local fingerprint for the occurrence and work date. CalendarView.cs handles selection and submission. No Graph or Exchange credentials are collected.
 
-The Calendar button reads only. The explicit save action uses the same personal time entry endpoint, journal, duplicate preflight and uncertainty handling as manual registration. The organizer, appointment ID and local fingerprint are excluded from the HTTP payload. Tests replace only the COM collection in the embedded script and use mocked HTTP responses.
+The Calendar button reads only. The explicit save action uses the same personal time entry endpoint, journal, duplicate preflight and uncertainty handling as manual registration. The search fields, calendar name, organizer, appointment ID and local fingerprint are excluded from the HTTP payload. Tests replace only the COM collection in the embedded script and use mocked HTTP responses.
+
+## AI-assisted notes
+
+Draft generation makes no Harvest API request. The project and task are used as local context. Once approved, the draft enters the existing notes field. Only the ordinary user-initiated timer, manual save or calendar submission can include it in a Harvest write. The model cannot set IDs, dates, durations, or API operations. Local AI installation uses independent HTTPS downloads without Harvest credentials.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
@@ -13,9 +13,9 @@ class UpgradeTests {
         try{
             string root=Path.Combine(Path.GetFullPath("upgrade-tests"),Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
-            Check(QuickUpdate.FileHash(Path.Combine(args[0],"HarvestQuickTrack.exe"))==QuickUpdate.NewHash,"bundled executable matches 1.3");
+            Check(QuickUpdate.FileHash(Path.Combine(args[0],"HarvestQuickTrack.exe"))==QuickUpdate.NewHash,"bundled executable matches 1.4.2");
             var cache=QuickUpdate.StageMsi(root);
-            Check(QuickUpdate.FileHash(cache)==QuickUpdate.FileHash(Path.Combine(args[0],"QuickTrackSetup.msi")),"bundled MSI matches 1.3");
+            Check(QuickUpdate.FileHash(cache)==QuickUpdate.FileHash(Path.Combine(args[0],"QuickTrackSetup.msi")),"bundled MSI matches 1.4.2");
             Check(QuickUpdate.StageMsi(root)==cache,"installer cache reuse");
             File.WriteAllText(cache,"corrupt test copy");
             bool refused=false;
@@ -26,17 +26,17 @@ class UpgradeTests {
             Reject(()=>QuickUpdate.CheckFile(other),"foreign executable refused");
             Check(File.ReadAllText(other)=="Unrelated","unrelated file unchanged");
             if(args.Length>1 && args[1]!="--window"){
-                var old=Path.Combine(root,"HarvestQuickTrack-1.2.0.exe");
+                var old=Path.Combine(root,"HarvestQuickTrack-1.3.0.exe");
                 File.Copy(args[1],old);
                 var sentinel=Path.Combine(root,"workspace.bin");File.WriteAllText(sentinel,"pending data");
                 var backup=QuickUpdate.Portable(old,QuickUpdate.VerifyVersion);
-                Check(QuickUpdate.FileHash(old)==QuickUpdate.NewHash && QuickUpdate.VerifyVersion(old),"1.2 replaced in place with verified 1.3");
-                Check(QuickUpdate.FileHash(backup)==QuickUpdate.OldHash,"exact original backed up");
+                Check(QuickUpdate.FileHash(old)==QuickUpdate.NewHash && QuickUpdate.VerifyVersion(old),"previous copy replaced in place with verified 1.4.2");
+                Check(QuickUpdate.FileHash(backup)==QuickUpdate.FileHash(args[1]),"exact original backed up");
                 Reject(()=>QuickUpdate.CheckFile(old),"already current refused");
                 string failed=Path.Combine(root,"test.exe");File.Copy(args[1],failed);
                 bool restored=false;
                 try{QuickUpdate.Portable(failed,p=>false);}catch(IOException){restored=true;}
-                Check(restored && QuickUpdate.FileHash(failed)==QuickUpdate.OldHash,"rollback after injected verification failure");
+                Check(restored && QuickUpdate.FileHash(failed)==QuickUpdate.FileHash(args[1]),"rollback after injected verification failure");
                 Check(File.ReadAllText(sentinel)=="pending data","data file unchanged");
                 string tmp=null;
                 using(var lockTest=new Mutex(false,@"Local\HarvestQuickTrack"))
