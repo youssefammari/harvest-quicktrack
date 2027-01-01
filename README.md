@@ -1,14 +1,14 @@
-# Harvest QuickTrack 1.7.0
+# Harvest QuickTrack 1.8.0
 
-Version 1.7.0 adds bulk modification and removal of calendar events already added to Harvest.
+Version 1.8.0 includes calendar bulk modification/removal and adds manual Harvest time to multiple selected dates in Under 8 hours.
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
 ## Windows download
 
-[Download QuickTrack 1.7.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.7.0/HarvestQuickTrack-1.7.0.exe) · [SHA-256 checksum](SHA256SUMS-1.7.0.txt)
+[Download QuickTrack 1.8.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.8.0/HarvestQuickTrack-1.8.0.exe) · [SHA-256 checksum](SHA256SUMS-1.8.0.txt)
 
-[Source ZIP](https://github.com/youssefammari/harvest-quicktrack/archive/refs/heads/v1.7.0.zip) · [Release notes](RELEASE-NOTES.md) · [Previous version 1.6.0](https://github.com/youssefammari/harvest-quicktrack/tree/v1.6.0)
+[Source ZIP](https://github.com/youssefammari/harvest-quicktrack/archive/refs/heads/v1.8.0.zip) · [Release notes](RELEASE-NOTES.md) · [Previous version 1.7.0](https://github.com/youssefammari/harvest-quicktrack/tree/v1.7.0)
 
 The portable app is unsigned. Exit your existing public edition from the tray and run the new executable from a stable folder. It uses the same per-user settings and credentials. The older installer and updaters in the repository belong to earlier versions.
 
@@ -30,6 +30,18 @@ The search adds all your projects and tasks for each Harvest work date. It uses 
 Running time is captured when you search. Search again to refresh it. Unsynced changes are excluded. An offline result shows the timestamp of the saved snapshot and requires complete coverage of the date range. The search makes no changes to Harvest.
 
 ![Custom search with sample data](screenshots/under-hours.png)
+
+### Add manual time to several work dates
+
+1. Search **Under 8 hours**, then check the dates you want to record time on. Click a row to toggle its checkbox, or use **Select all** and **Clear**. Only visible results are selected. Filtering out a date removes it from the selection; changing the date range or leaving Reports clears the selection.
+2. Select **Add to dates** and choose one project and task. Enter the notes and **Minutes each**. For example, 90 minutes across two selected dates creates two separate 1h 30m entries, totaling three hours. The report's missing time is not used as the amount.
+3. On timestamp accounts, enter one same-day interval such as `09:00-10:30` instead of minutes. It applies independently on each selected date. Review the dates and total before saving. **Back** discards the draft and keeps your date selection.
+4. Choose **Add entries to Harvest** or **Queue entries for Harvest**. Successful submissions refresh the report and remove dates that reach eight hours. If some entries remain pending, the old report and export are cleared; return to the tracker to sync and review, then search again. Matching saved or pending entries are blocked, including during sync.
+
+Enter only time actually worked. Offline submissions use your cached assignments and the normal protected journal. Reports opened with sample data from the connection screen cannot submit to a real account. Demo mode writes only to its sample timesheet.
+
+![Select dates for manual time](screenshots/under-select.png)
+![Review manual time across selected dates](screenshots/under-manual.png)
 
 ## Assign several calendar events at once
 
@@ -106,7 +118,7 @@ Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repos
 ## Install and connect
 
 1. Use a Windows 10 or 11 x64 PC with .NET Framework 4.8 or later. The files are unsigned. Follow your company’s software approval and personal access token policies before running them.
-2. Run **HarvestQuickTrack-1.7.0.exe** directly from a stable folder. Use one copy at a time.
+2. Run **HarvestQuickTrack-1.8.0.exe** directly from a stable folder. Use one copy at a time.
 3. In the wizard, open [Harvest developer settings](https://id.getharvest.com/developers) and create a personal access token if your organization permits it. Leave Account ID blank for automatic discovery and paste the token into the app. If prompted, enter the numeric Harvest account ID for your workspace. Keep the token private. Press **Verify and connect**. If the company blocks tokens, consult your Harvest administrator.
 4. Ensure the Windows date, time zone and Harvest profile time zone agree. Verify assignments and totals. Start and stop a legitimate work session, then use Sync to confirm the entry. No ongoing browser session is required.
 
@@ -159,4 +171,4 @@ Reporting reads your Harvest time entries without posting pending changes. Sync 
 
 ## Legacy updater builds
 
-The updater scripts retained in this repository target version 1.6.0. They do not package this release. For 1.7.0, exit QuickTrack from the system tray and run the new portable executable from a stable folder. Existing per-user settings and credentials are retained. Only the portable executable and source are published for this version.
+The updater scripts retained in this repository target version 1.6.0. They do not package this release. For 1.8.0, exit QuickTrack from the system tray and run the new portable executable from a stable folder. Existing per-user settings and credentials are retained. Only the portable executable and source are published for this version.

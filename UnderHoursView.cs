@@ -14,13 +14,14 @@ partial class Desktop {
 
     void InitUnderHours(){
         underFrom=Find<DatePicker>("UnderFrom");underTo=Find<DatePicker>("UnderTo");
+        InitUnderManual();
         foreach(var picker in new[]{underFrom,underTo}){
             picker.DisplayDateStart=new DateTime(1901,1,1);
             picker.SelectedDateChanged+=(o,e)=>ResetUnderHours();
             picker.DateValidationError+=(o,e)=>{e.ThrowException=false;((DatePicker)o).SelectedDate=null;ResetUnderHours();};
         }
         Bind("UnderHours",OpenUnderHours);
-        Bind("UnderBack",CloseUnderHours);
+        Bind("UnderBack",()=>{if(underManualOpen){CloseUnderManual();Notice(null);}else CloseUnderHours();});
         Bind("UnderFind",()=>Run(SearchUnderHours));
         Bind("UnderExport",SaveUnderHours);
         Find<ListBox>("UnderList").AddHandler(ScrollViewer.ScrollChangedEvent,new ScrollChangedEventHandler((o,e)=>{
@@ -36,7 +37,7 @@ partial class Desktop {
         DateTime today=DateTime.Today;
         underFrom.DisplayDateEnd=underTo.DisplayDateEnd=today;
         underFrom.SelectedDate=new DateTime(today.Year,today.Month,1);underTo.SelectedDate=today;
-        Find<ListBox>("UnderList").MaxHeight=Math.Max(80,Math.Min(240,SystemParameters.WorkArea.Height-485));
+        Find<ListBox>("UnderList").MaxHeight=Math.Max(100,Math.Min(220,SystemParameters.WorkArea.Height-535));
         ResetUnderHours();
     }
     void CloseUnderHours(){
@@ -44,6 +45,7 @@ partial class Desktop {
         Show("UnderView",false);Show("ProjectReportView",true);
     }
     void ResetUnderHours(){
+        CloseUnderManual();Show("UnderFeedback",false);
         underReport=null;underData=null;underSource=null;
         Show("UnderResult",false);Show("UnderExport",false);
         Find<ListBox>("UnderList").ItemsSource=null;
@@ -94,7 +96,10 @@ partial class Desktop {
         L("UnderEmpty").Text="No days under eight hours match these filters.";
         L("UnderStatus").Text=result.Source+(result.Through==DateTime.Today?" · Today is still in progress":"");
         var list=Find<ListBox>("UnderList");
+        var selected=new System.Collections.Generic.HashSet<DateTime>(list.SelectedItems.Cast<ShortDay>().Select(d=>d.Date));
         list.ItemsSource=result.Days;
+        foreach(var day in result.Days.Where(d=>selected.Contains(d.Date)))list.SelectedItems.Add(day);
+        Show("UnderSelection",n>0);UpdateUnderSelection();
         if(n>0)list.ScrollIntoView(result.Days[0]);
     }
     void SaveUnderHours(){

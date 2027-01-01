@@ -38,6 +38,7 @@ partial class Desktop {
     public void Snapshot(string path){
         var root=(FrameworkElement)w.Content;
         root.UpdateLayout();root.InvalidateMeasure();root.Measure(new Size(432,1000));root.Arrange(new Rect(0,0,432,root.DesiredSize.Height));
+        root.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.DataBind,new Action(()=>{}));root.UpdateLayout();
         var image=new RenderTargetBitmap(432,(int)Math.Ceiling(root.ActualHeight),96,96,PixelFormats.Pbgra32);
         image.Render(root);
         if(path=="preview.png"){
@@ -236,7 +237,7 @@ class Tests {
             CheckReport();UnderHoursTests.Check().GetAwaiter().GetResult();
             CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
-            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckManageRemoteUi();new Desktop(true).CheckUnderHoursUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
+            new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckManageRemoteUi();new Desktop(true).CheckUnderHoursUi();new Desktop(true).CheckUnderManualUi();new Desktop(true).CheckUnderManualOfflineUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
             return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }

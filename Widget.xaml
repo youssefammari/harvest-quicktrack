@@ -296,6 +296,7 @@
 </StackPanel>
 <StackPanel Name="UnderView" Visibility="Collapsed">
 <DockPanel Margin="1,0,1,10"><Button Name="UnderBack" DockPanel.Dock="Right" Content="←  Reports"/><TextBlock Text="Days under 8 hours" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+<StackPanel Name="UnderSearch">
 <Border Style="{StaticResource card}" Padding="11,1,11,9">
 <StackPanel>
 <Grid Margin="0,0,0,6">
@@ -312,20 +313,26 @@
 <TextBlock Name="UnderMissing" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="15"/>
 <TextBlock Name="UnderCount" FontWeight="SemiBold" FontSize="15"/>
 </DockPanel>
+<DockPanel Name="UnderSelection" Margin="0,0,0,5">
+<Button Name="UnderAll" Style="{StaticResource flat}" Content="Select all" Foreground="{DynamicResource Accent}"/>
+<Button Name="UnderClear" Style="{StaticResource flat}" Content="Clear" Margin="3,0,0,0"/>
+<Button Name="UnderAdd" Style="{StaticResource primary}" Content="Add manual time" Padding="12,5"/>
+</DockPanel>
 <Border Name="UnderGrid" Style="{StaticResource card}" Padding="8,6">
 <StackPanel>
 <DockPanel Name="UnderHeadings" Margin="6,2,2,4" TextElement.Foreground="{DynamicResource Muted}" TextElement.FontSize="12">
 <TextBlock DockPanel.Dock="Right" Text="Missing" Width="87" TextAlignment="Right"/>
 <TextBlock DockPanel.Dock="Right" Text="Logged" Width="83" TextAlignment="Right"/>
-<TextBlock Text="Work date"/>
+<TextBlock Text="Work date" Margin="27,0,0,0"/>
 </DockPanel>
-<ListBox Name="UnderList" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
-<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+<ListBox Name="UnderList" SelectionMode="Multiple" AutomationProperties.Name="Select work dates for manual time" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="DayRow" Background="Transparent" CornerRadius="5"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="DayRow" Property="Background" Value="{DynamicResource Surface}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
 <ListBox.ItemTemplate><DataTemplate>
 <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="6,8,2,8">
 <DockPanel TextElement.Foreground="{DynamicResource Ink}">
 <TextBlock DockPanel.Dock="Right" Text="{Binding GapText}" Width="87" TextAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Typography.NumeralAlignment="Tabular"/>
 <TextBlock DockPanel.Dock="Right" Text="{Binding LoggedText}" Width="83" TextAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+<CheckBox DockPanel.Dock="Left" Style="{StaticResource eventCheck}" Width="27" IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" AutomationProperties.Name="{Binding DateText}"/>
 <TextBlock Text="{Binding DateText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DateText}"/>
 </DockPanel></Border>
 </DataTemplate></ListBox.ItemTemplate>
@@ -334,6 +341,23 @@
 </StackPanel>
 <TextBlock Name="UnderStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
 <Button Name="UnderExport" Content="Download Excel report  ↓" Margin="0,6,0,0" Visibility="Collapsed"/>
+<TextBlock Name="UnderFeedback" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" Margin="2,6"/>
+</StackPanel>
+<StackPanel Name="UnderManualPanel" Visibility="Collapsed">
+<DockPanel Margin="2,0,2,10"><TextBlock Name="UnderManualTotal" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" FontSize="16"/><TextBlock Name="UnderManualTitle" FontWeight="SemiBold" FontSize="16"/></DockPanel>
+<Border Style="{StaticResource card}" Padding="11"><StackPanel>
+<DockPanel><TextBlock Text="Project" Width="80" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="UnderManualProject" DisplayMemberPath="Label"/></DockPanel>
+<DockPanel Margin="0,6"><TextBlock Text="Task" Width="80" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="UnderManualTask"/></DockPanel>
+<TextBlock Text="Notes for each entry" Style="{StaticResource label}"/>
+<TextBox Name="UnderManualNotes" MaxLength="5000" TextWrapping="Wrap" MinHeight="38" MaxHeight="70" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Manual time notes for every selected date"/>
+<TextBlock Name="UnderManualAmountLabel" Style="{StaticResource label}"/>
+<TextBox Name="UnderManualAmount" MaxLength="20" AutomationProperties.Name="Time worked on each selected date"/>
+</StackPanel></Border>
+<TextBlock Text="Review selected work dates" FontWeight="SemiBold" Margin="3,12,0,5"/>
+<ScrollViewer Name="UnderManualScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsControl Name="UnderManualDates"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="4,5"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+<TextBlock Name="UnderManualHelp" TextWrapping="Wrap" Style="{StaticResource label}"/>
+<Button Name="UnderManualSave" Style="{StaticResource primary}" Margin="0,4,0,0"/>
+</StackPanel>
 </StackPanel>
 </StackPanel>
 <StackPanel Name="Settings" Visibility="Collapsed">

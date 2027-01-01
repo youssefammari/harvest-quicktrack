@@ -1,9 +1,11 @@
-# QuickTrack 1.7.0
+# QuickTrack 1.8.0
 
-Calendar now supports Modify added and Remove added for multiple imported events. Select the action, check events marked Added and review the linked Harvest entries. Edits preserve existing IDs and saved values by default. Removal requires confirmation and leaves Outlook appointments in place.
+Includes the calendar bulk edit/remove functionality from 1.7.0.
 
-Pending, locked and running entries are blocked. Older entries load by their saved Harvest ID. Offline changes use the protected journal and version checks. Successful deletion clears the local receipt; interrupted groups retain only unfinished changes.
+Under 8 hours now allows selection of multiple work dates. Use Select all or individual rows, choose Add to dates, and review a shared project/task, notes and time worked. Each selected date receives its own normal Harvest time entry. Timestamp accounts use one same-day start/end interval for each date. The missing-hours calculation never supplies the worked amount automatically.
 
-Validation: application and test builds passed with 223 automated assertions, including simulated Harvest requests, interruption/recovery, offline behavior and rendered WPF views. Live company authentication, live Outlook collection and live timesheet writes were not tested. The portable executable is unsigned.
+Successful submissions refresh the report. Pending or interrupted submissions clear stale totals and exports and show completed versus pending counts. Back discards the draft; filters remove hidden selections. Matching saved or queued entries are blocked, and failed local saves roll back the whole group.
 
-Exit any running QuickTrack from the tray, then run HarvestQuickTrack-1.7.0.exe. Verify the file against SHA256SUMS-1.7.0.txt. Per-user settings and credentials are retained.
+Validation: application and test builds passed with 268 automated assertions, including simulated Harvest requests, recovery after interruption, failed persistence, offline submission and rendered WPF views. Live company authentication, live Outlook collection and live timesheet writes were not tested. The portable executable is unsigned.
+
+Exit any running QuickTrack from the tray, then run HarvestQuickTrack-1.8.0.exe. Verify the file against SHA256SUMS-1.8.0.txt. Per-user settings and credentials are retained.

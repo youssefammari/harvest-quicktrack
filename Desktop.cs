@@ -18,8 +18,8 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 [assembly: AssemblyProduct("Harvest QuickTrack")]
 
 partial class Desktop {
@@ -151,6 +151,7 @@ partial class Desktop {
     }
     void Page(string name){
         if(name!="CalendarPanel")ClearCalendar();
+        if(name!="ReportPanel")ResetUnderHours();
         foreach(string panel in new[]{"MainPanel","Account","Settings","ReportPanel","CalendarPanel"})Show(panel,panel==name);
         Show("Expand",name=="MainPanel");Show("Back",api!=null);Show("Prefs",name!="ReportPanel"&&name!="CalendarPanel");
         B("ZoomDot").IsEnabled=name!="Account"||api!=null;

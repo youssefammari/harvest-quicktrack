@@ -53,10 +53,123 @@ static class UnderHoursTests {
             var result=await DaySnapshot.Read(client,first,first.AddDays(365));
             Tests.Assert(requests==3 && result.Hours["2024-04-01"]==6m,"merge paginated results across time windows using GET only");
         }
+        await CheckManualDays();
+    }
+    static async Task CheckManualDays(){
+        var s=new Workspace{User=123};
+        var pick=new Pick{P=new Named{id=4,name="Project"},T=new Named{id=6,name="Task"}};s.Picks.Add(pick);
+        var dates=new[]{new DateTime(2024,4,5),new DateTime(2024,4,1)};
+        var plan=ManualDayBatch.Plan(s,dates,pick," Manual review ","90");
+        Tests.Assert(plan.Count==2 && plan.Select(c=>c.Day).SequenceEqual(new[]{"2024-04-01","2024-04-05"}) &&
+            plan.All(c=>c.Kind=="add" && c.Id==0 && c.CalendarKey==null && c.Hours==1.5 && c.Notes=="Manual review" && c.Key==pick.Key),
+            "selected work dates create separate manual entries with the requested amount and assignment");
+        Tests.Assert(s.Queue.Count==0 && s.Entries.Count==0,"manual date review makes no writes or inferred gap fills");
+        Reject(()=>ManualDayBatch.Plan(s,new DateTime[0],pick,"","60"),"manual batch requires selected dates");
+        Reject(()=>ManualDayBatch.Plan(s,new[]{dates[0],dates[0]},pick,"","60"),"duplicate manual dates rejected");
+        Reject(()=>ManualDayBatch.Plan(s,new[]{DateTime.Today.AddDays(1)},pick,"","60"),"future manual dates rejected");
+        Reject(()=>ManualDayBatch.Plan(s,dates,null,"","60"),"manual batch requires assigned task");
+        Reject(()=>ManualDayBatch.Plan(s,dates,pick,new String('x',5001),"60"),"manual notes length validated");
+        foreach(var amount in new[]{"","0","-1","1.5","1441","2h"})Reject(()=>ManualDayBatch.Plan(s,dates,pick,"",amount),"invalid manual minutes "+amount);
+        Tests.Assert(ManualDayBatch.Plan(s,dates,pick,"","1")[0].Hours==1.0/60 && ManualDayBatch.Plan(s,dates,pick,"","1440")[0].Hours==24,"manual minutes accept supported boundaries");
+        s.Entries.Add(new Entry{id=700,project=pick.P,task=pick.T,spent_date=plan[0].Day,hours=1.5,notes="Manual review"});
+        Reject(()=>ManualDayBatch.Plan(s,dates,pick,"Manual review","90"),"saved duplicate blocks entire manual date batch");s.Entries.Clear();
+        s.Queue.Add(plan[1]);
+        Reject(()=>ManualDayBatch.Plan(s,dates,pick,"Manual review","90"),"pending duplicate blocks entire manual date batch");s.Queue.Clear();
+        s.Stamps=true;
+        var times=ManualDayBatch.Plan(s,dates,pick,"Manual review"," 09:15 - 10:45 ");
+        Tests.Assert(times.All(c=>c.From=="09:15" && c.To=="10:45" && c.Hours==1.5),"manual timestamp interval applies independently to every selected date");
+        foreach(var interval in new[]{"","9:00-10:00","10:00-09:00","09:00-09:00","23:00-00:00","09:00-25:00"})
+            Reject(()=>ManualDayBatch.Plan(s,dates,pick,"",interval),"invalid manual interval "+interval);
+        s.Stamps=false;
+        try{CalendarBatch.Enqueue(s,plan,()=>{throw new System.IO.IOException();});}catch(System.IO.IOException){}
+        Tests.Assert(s.Queue.Count==0,"failed journal save rolls back all manual dates");
+        CalendarBatch.Enqueue(s,plan,()=>Store.Save(s));s=Store.Load();
+        int posts=0;bool offline=true;
+        var fake=new Fake();
+        using(var api=new Harvest("42",Guid.NewGuid().ToString(),fake)){
+            api.User=123;
+            fake.Respond=(req,body)=>{
+                if(req.Method==HttpMethod.Get){if(posts==1 && offline)throw new HttpRequestException();return "{\"time_entries\":[]}";}
+                var expected=plan[posts];
+                Tests.Assert(req.Method==HttpMethod.Post && req.RequestUri.AbsolutePath=="/v2/time_entries" && body.Contains(expected.Day) &&
+                    body.Contains("\"hours\":1.5") && body.Contains("\"notes\":\"Manual review\"") && body.Contains("\"project_id\":4") && body.Contains("\"task_id\":6"),
+                    "manual batch posts one ordinary reviewed Harvest entry per date");
+                posts++;return Store.Json.Serialize(new Entry{id=800+posts,project=pick.P,task=pick.T,spent_date=expected.Day,hours=expected.Hours,notes=expected.Notes});
+            };
+            try{await new Sync(s,api,()=>Store.Save(s)).Flush();}catch(HttpRequestException){}
+            s=Store.Load();
+            Tests.Assert(posts==1 && s.Queue.Count==1 && s.Queue[0].Day=="2024-04-05" && s.Imported.Count==0,"partial manual submission retains only unfinished dates without calendar receipts");
+            offline=false;await new Sync(s,api,()=>Store.Save(s)).Flush();
+            Tests.Assert(posts==2 && s.Queue.Count==0 && s.Entries.Count==2,"manual batch resumes without reposting completed dates");
+        }
     }
 }
 
 partial class Desktop {
+    public void CheckUnderManualUi(){
+        OpenReport(true);OpenUnderHours();
+        var first=new DateTime(2024,4,1);underFrom.SelectedDate=first;underTo.SelectedDate=first.AddDays(4);
+        s.Entries=new List<Entry>{UnderHoursTests.Item(1,1,6.5),UnderHoursTests.Item(2,2,7.75),UnderHoursTests.Item(3,3,8),UnderHoursTests.Item(4,5,5.25)};
+        SearchUnderHours().GetAwaiter().GetResult();
+        var list=Find<ListBox>("UnderList");
+        Tests.Assert(list.SelectionMode==SelectionMode.Multiple && !B("UnderAdd").IsEnabled,"short-day results allow multiple selection and require dates before adding");
+        B("UnderAll").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Tests.Assert(list.SelectedItems.Count==4 && B("UnderAdd").IsEnabled,"select all chooses only visible short dates");
+        Snapshot("under-select.png");
+        B("UnderClear").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Tests.Assert(list.SelectedItems.Count==0 && !B("UnderAdd").IsEnabled,"clear removes every selected date");
+        list.SelectedItems.Add(underReport.Days.Single(d=>d.Date==first));list.SelectedItems.Add(underReport.Days.Single(d=>d.Date==first.AddDays(3)));
+        Check("UnderZero").IsChecked=false;DrawUnderHours();
+        Tests.Assert(list.SelectedItems.Count==1 && ((ShortDay)list.SelectedItems[0]).Date==first,"filtering removes hidden dates and keeps visible selection");
+        list.SelectedItems.Add(underReport.Days.Single(d=>d.Date==first.AddDays(1)));
+        OpenUnderManual();
+        Tests.Assert(underManualOpen && underManualDates.Count==2 && Find<StackPanel>("UnderSearch").Visibility==Visibility.Collapsed,"selected dates open direct manual review");
+        underProjects.SelectedIndex=0;underTasks.SelectedIndex=0;Box("UnderManualNotes").Text="Manual security review";Box("UnderManualAmount").Text="90";
+        Tests.Assert(B("UnderManualSave").IsEnabled && L("UnderManualTotal").Text=="03:00 total","manual review shows total across selected dates");
+        Box("UnderManualAmount").Text="0";
+        Tests.Assert(!B("UnderManualSave").IsEnabled,"invalid manual amount disables submission");
+        Box("UnderManualAmount").Text="90";Snapshot("under-manual.png");
+        B("UnderBack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Tests.Assert(!underManualOpen && list.SelectedItems.Count==2 && s.Entries.Count==4,"back preserves dates without adding entries");
+        OpenUnderManual();Tests.Assert(Box("UnderManualNotes").Text=="","back discards manual draft");
+        underProjects.SelectedIndex=0;underTasks.SelectedIndex=0;Box("UnderManualNotes").Text="Manual security review";Box("UnderManualAmount").Text="90";
+        var pick=underTasks.SelectedItem as Pick;
+        SaveUnderManual().GetAwaiter().GetResult();
+        var added=s.Entries.Where(e=>e.notes=="Manual security review").ToList();
+        Tests.Assert(added.Count==2 && added.All(e=>e.Key==pick.Key && e.hours==1.5) && added.Select(e=>e.spent_date).SequenceEqual(new[]{"2024-04-01","2024-04-02"}),
+            "manual save creates one entry on each selected date");
+        Tests.Assert(!underManualOpen && underReport.Days.Count==1 && underReport.Days[0].Date==first.AddDays(4) && list.SelectedItems.Count==0 &&
+            L("UnderFeedback").Text.Contains("2 of 2 added"),"successful manual save refreshes gaps and removes dates reaching eight hours");
+        list.SelectAll();s.Stamps=true;OpenUnderManual();underProjects.SelectedIndex=0;underTasks.SelectedIndex=0;
+        Tests.Assert(Box("UnderManualAmount").Text=="09:00-10:00" && L("UnderManualAmountLabel").Text.Contains("HH:mm") && B("UnderManualSave").IsEnabled,"timestamp accounts get interval input in direct manual form");
+        underFrom.SelectedDate=first.AddDays(1);
+        Tests.Assert(!underManualOpen && underManualDates.Count==0 && list.SelectedItems.Count==0,"date changes discard stale manual draft and selections");
+        Home();
+    }
+    public void CheckUnderManualOfflineUi(){
+        OpenReport(true);OpenUnderHours();
+        var first=new DateTime(2024,4,1);underFrom.SelectedDate=first;underTo.SelectedDate=first.AddDays(1);
+        s.Entries.Clear();SearchUnderHours().GetAwaiter().GetResult();
+        var list=Find<ListBox>("UnderList");list.SelectAll();
+        preview=false;UpdateUnderSelection();
+        Tests.Assert(!B("UnderAdd").IsEnabled,"sample reports cannot add to a real Harvest account");
+        using(var client=new Harvest("42",Guid.NewGuid().ToString(),new Fake{Respond=(r,b)=>{throw new Exception("unexpected network request");}})){
+            api=client;sampleReport=false;online=false;verified=false;UpdateUnderSelection();OpenUnderManual();
+            underProjects.SelectedIndex=0;underTasks.SelectedIndex=0;Box("UnderManualNotes").Text="Offline manual review";
+            string root=Store.Root;string blocked=System.IO.Path.Combine(root,"manual-blocked.tmp");
+            System.IO.File.WriteAllText(blocked,"block directory creation");Store.Root=blocked;
+            try{
+                try{SaveUnderManual().GetAwaiter().GetResult();throw new Exception("failed save accepted");}catch(System.IO.IOException){}
+                Tests.Assert(s.Queue.Count==0 && underManualOpen && underManualDates.Count==2 && underReport!=null,"failed manual persistence preserves review and adds no pending entries");
+            }finally{Store.Root=root;System.IO.File.Delete(blocked);}
+            SaveUnderManual().GetAwaiter().GetResult();
+            Tests.Assert(s.Queue.Count==2 && s.Queue.All(c=>c.Kind=="add" && c.Hours==1 && c.CalendarKey==null) && s.Entries.Count==0 &&
+                !underManualOpen && underReport==null && B("UnderExport").Visibility==Visibility.Collapsed && L("UnderFeedback").Text.Contains("0 of 2 added") &&
+                L("UnderFeedback").Text.Contains("2 pending"),"offline manual submission queues all dates and invalidates stale report totals");
+            Tests.Assert(Store.Load().Queue.Count==2,"manual date queue survives restart");
+            preview=true;api=null;Home();
+        }
+    }
     public void CheckUnderHoursUi(){
         OpenReport(true);
         B("UnderHours").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
