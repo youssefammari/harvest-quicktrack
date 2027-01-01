@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,8 +15,13 @@ sealed class GraphicsCaptureSource:IDisposable {
     public Task Prepared {get{return ready.Task;}}
     internal static List<string> Arguments(ScreenTarget target,int width,int height){
         ulong handle=unchecked((ulong)(target.Display?target.Monitor:target.Window).ToInt64());
-        string filter="gfxcapture="+(target.Display?"hmonitor=":"hwnd=")+handle+
-            ":max_framerate=15:width="+width+":height="+height+":resize_mode=scale_aspect:display_border=1:capture_cursor=1:capture_border=1:output_fmt=8bit,hwdownload,format=bgra,format=bgr24";
+        string filter;
+        if(target.DesktopAll){
+            var parts=target.Screens.Select((screen,i)=>"gfxcapture=hmonitor="+unchecked((ulong)screen.Monitor.ToInt64())+":max_framerate="+target.Fps+":display_border=1:capture_cursor=1:capture_border=1:output_fmt=8bit,hwdownload,format=bgra[s"+i+"]").ToList();
+            parts.Add(String.Concat(Enumerable.Range(0,target.Screens.Count).Select(i=>"[s"+i+"]"))+"xstack=inputs="+target.Screens.Count+":layout="+String.Join("|",target.Screens.Select(s=>(s.Bounds.Left-target.Bounds.Left)+"_"+(s.Bounds.Top-target.Bounds.Top)))+":fill=black,scale="+width+":"+height+",format=bgr24");filter=String.Join(";",parts);
+        }else if(target.Crop.HasValue){var area=target.Crop.Value;filter="gfxcapture="+(target.Display?"hmonitor=":"hwnd=")+handle+":max_framerate="+target.Fps+":display_border=1:capture_cursor=1:capture_border=1:output_fmt=8bit,hwdownload,format=bgra,crop="+area.Width+":"+area.Height+":"+area.X+":"+area.Y+",scale="+width+":"+height+",format=bgr24";}
+        else filter="gfxcapture="+(target.Display?"hmonitor=":"hwnd=")+handle+
+            ":max_framerate="+target.Fps+":width="+width+":height="+height+":resize_mode=scale_aspect:display_border=1:capture_cursor=1:capture_border=1:output_fmt=8bit,hwdownload,format=bgra,format=bgr24";
         return new List<string>{"-hide_banner","-loglevel","error","-nostdin","-probesize","32","-analyzeduration","0","-fpsprobesize","0","-f","lavfi","-i",filter,"-an","-c:v","rawvideo","-threads:v","1","-fps_mode","passthrough","-pix_fmt","bgr24","-flush_packets","1","-f","rawvideo","pipe:1"};
     }
     public GraphicsCaptureSource(ScreenTarget target,string encoder,int width,int height,CancellationToken token){

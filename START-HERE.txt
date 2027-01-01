@@ -1,0 +1,12 @@
+Harvest QuickTrack 2.0 preview - Windows x64
+
+1. Extract the complete ZIP. Exit the older app using its tray menu.
+2. Run HarvestQuickTrack.exe or Launch-QuickTrack.cmd.
+3. Open Record audio or screen, or Local meeting assistant.
+4. For AI, use Model manager to explicitly install/import a Whisper runtime/model
+   and a llama.cpp runtime/Qwen3 model. Transcribe only does not need Qwen3.
+5. Record/import, queue, review transcript/facts, approve, then export.
+
+Read MEETING-ASSISTANT.md and RECORDING.md for setup and limitations.
+No model downloads happen automatically. AI accuracy requires human validation.
+Keep ffmpeg.exe, ffprobe.exe and license files beside the application.

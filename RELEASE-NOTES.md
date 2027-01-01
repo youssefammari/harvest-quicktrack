@@ -1,4 +1,18 @@
-# QuickTrack 1.9.0
+# QuickTrack 2.0.0 — Local meeting assistant preview
+
+Adds local multilingual transcription and report review to the existing Harvest agent, with exactly two recording modes retained.
+
+- Recorder: synchronized microphone/system Opus sidecars and mixed playback; pause/resume; Ultra Light/Balanced/High/Custom profiles; gains/levels; explicit device tests and paused replacement; selected screen/window/desktop/area and preview; hotkeys/tray controls; storage limits; incomplete-capture recovery; optional MP4 copy and capability-probed Intel VP9 QSV with software fallback.
+- Local AI: verified explicit runtime/model downloads/imports, CPU profiles/hardware/RAM guards, single-job persisted queue, cancellation/resume checkpoints, whisper.cpp and experimental separate fihrIA/projector adapters, per-chunk language estimates, immutable raw/versioned corrected transcripts and authorized terminology audit.
+- Reports: bounded Qwen3 JSON extraction, referenced quotations/technical checks, fallible local semantic review, structured French/English templates, optional sampled local Tesseract evidence, human fact/report approval, DOCX/PDF/Markdown/TXT/JSON/clipboard/Outlook draft exports. Nothing is emailed or uploaded automatically.
+- Integration: Outlook Record Meeting metadata with invitees distinct from attendance; reviewed Harvest time queue with recording/calendar duplicate protection. No timer changes or media/transcript uploads occur automatically.
+- Local benchmark manifests and JSON/CSV reference/annotation/resource metrics; setup/user/troubleshooting/architecture/validation guides.
+
+Extract the full portable ZIP and run HarvestQuickTrack.exe or Launch-QuickTrack.cmd. Use **Local meeting assistant → Model manager** for explicit model setup, then record/import, queue, review and approve. Models are not bundled. See MEETING-ASSISTANT.md and MEETING-VALIDATION.md.
+
+Preview boundaries: automated integration tests use generated media and CLI protocol test processes. Native runtime package installation/version commands are checked separately. No authorized accuracy corpus/model-weight validation was supplied; multilingual/Darija quality, OCR accuracy, physical Bluetooth/USB routing, long sessions, mixed-DPI multi-monitor operation and hardware QSV remain unverified. Defaults are provisional. MoulSot, AV1, automatic diarization and ClickUp creation are not enabled. PDF uses rendered image pages. Human review is required. The build is unsigned.
+
+## Previous recording release 1.9.0
 
 Adds exactly two recording modes to the Harvest agent:
 

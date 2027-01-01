@@ -25,6 +25,7 @@ class CalendarRange {
     public bool Includes(Appointment e){return e.Begin<Until && e.Finish>From && e.Finish>e.Begin;}
 }
 class Appointment {
+    public List<string> Invitees=new List<string>();
     public string Subject,Start,End,Organizer,Uid,CalendarName;
     public int Minutes;
     public bool AllDay,Cancelled;

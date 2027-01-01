@@ -27,7 +27,7 @@ static class UnderHoursTests {
         Tests.Assert(new UnderHoursReport(data,first,last,true,false,"Demo").Days.Count==3,"zero-day filter independent of weekends");
         var empty=new UnderHoursReport(data,first.AddDays(1),first.AddDays(1),false,true,"Demo");
         Tests.Assert(empty.Days.Count==0 && empty.TotalMissing==0,"exactly eight hours excluded in a single-day search");
-        ExcelExport.SaveDays(empty,"under-empty.xlsx");
+        ExcelExport.SaveDays(empty,System.IO.Path.Combine(Store.Root,"under-empty.xlsx"));
         Reject(()=>DaySnapshot.Validate(last,first,last),"reversed search dates rejected");
         Reject(()=>DaySnapshot.Validate(first,last,first),"future end date rejected");
         Reject(()=>DaySnapshot.Validate(null,last,last),"missing start rejected");
@@ -179,12 +179,12 @@ partial class Desktop {
         s.Entries=new List<Entry>{UnderHoursTests.Item(1,1,6.5),UnderHoursTests.Item(2,2,7.75),UnderHoursTests.Item(3,3,8),UnderHoursTests.Item(4,5,5.25)};
         B("UnderFind").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Tests.Assert(underReport.Days.Count==4 && L("UnderMissing").Text=="12:30 missing","custom search counts gaps across dates");
-        Snapshot("under-hours.png");ExcelExport.SaveDays(underReport,"under-hours.xlsx");
+        Snapshot("under-hours.png");ExcelExport.SaveDays(underReport,System.IO.Path.Combine(Store.Root,"under-hours.xlsx"));
         Check("UnderZero").IsChecked=false;DrawUnderHours();
         Tests.Assert(underReport.Days.Count==3 && underReport.TotalMissing==16200,"change filters without reloading entries");
         Check("UnderZero").IsChecked=true;Check("UnderWeekend").IsChecked=true;DrawUnderHours();
         Tests.Assert(underReport.Days.Count==6 && underReport.TotalMissing==102600,"weekend filter recomputes missing time above 24 hours");
-        ExcelExport.SaveDays(underReport,"under-weekends.xlsx");
+        ExcelExport.SaveDays(underReport,System.IO.Path.Combine(Store.Root,"under-weekends.xlsx"));
         Check("UnderWeekend").IsChecked=false;
         underFrom.SelectedDate=first.AddDays(1);
         Tests.Assert(underReport==null && B("UnderExport").Visibility==Visibility.Collapsed,"date changes invalidate stale exports");

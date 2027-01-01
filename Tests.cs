@@ -85,7 +85,7 @@ partial class Desktop {
         Tests.Assert(s.Entries.First().hours==1.25,"manual form");
         s.Light=true;Theme();Page("Account");Snapshot("wizard.png");
     }
-    void SaveSample(){ExcelExport.Save(report,"sample.xlsx");}
+    void SaveSample(){ExcelExport.Save(report,Path.Combine(Store.Root,"sample.xlsx"));}
     void CheckBuiltIn(){
         aiReady=()=>false;
         Box("Notes").Clear();
@@ -219,7 +219,9 @@ class Tests {
     static extern int fclose(IntPtr file);
     public static void Assert(bool pass,string title){if(!pass)throw new Exception(title);Console.WriteLine("PASS "+title);}
     [STAThread] static int Main(string[] args){
+        MeetingFiles.EnableLongPaths();
         try{
+            if(args.Contains("--meeting-wait")||args.Contains("-ojf")||args.Contains("--json-schema-file"))return MeetingTests.FakeRuntime(args);
             if(args.Contains("--graphics-smoke")){RecordingTests.GraphicsSmoke();return 0;}
             if(args.Contains("--recording-devices")){
                 var outputs=AudioNative.Devices(true);var inputs=AudioNative.Devices(false);var targets=ScreenTarget.Enumerate();
@@ -238,14 +240,17 @@ class Tests {
                 }finally{fclose(file);}
                 Console.WriteLine("Réunion de suivi. [end of text]");return 0;
             }
-            Store.Root=Path.GetFullPath("test-cache");
+            Store.Root=Path.Combine(Path.GetTempPath(),"hqt-test-"+Guid.NewGuid().ToString("N").Substring(0,8));
+            if(args.Length==3&&args[0]=="--runtime-import"){Directory.CreateDirectory(Store.Root);MeetingTests.RuntimeImport(args[1],args[2]);return 0;}
+            if(args.Contains("--meeting-tests")){Directory.CreateDirectory(Store.Root);MeetingTests.Check().GetAwaiter().GetResult();new Application();new Desktop(true).CheckMeetingUi();return 0;}
             CheckDescriptions().GetAwaiter().GetResult();
             CheckReport();UnderHoursTests.Check().GetAwaiter().GetResult();
             CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
             RecordingTests.Check().GetAwaiter().GetResult();
+            MeetingTests.Check().GetAwaiter().GetResult();
             new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckManageRemoteUi();new Desktop(true).CheckUnderHoursUi();new Desktop(true).CheckUnderManualUi();new Desktop(true).CheckUnderManualOfflineUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
-            new Desktop(true).CheckRecordingUi();new Desktop(true).CheckRecordingPersistenceFailureUi();return 0;
+            new Desktop(true).CheckRecordingUi();new Desktop(true).CheckRecordingPersistenceFailureUi();new Desktop(true).CheckMeetingUi();return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
     static async Task CheckDescriptions(){
@@ -355,10 +360,10 @@ class Tests {
         Assert(r.Totals(0).Count==2 && r.Totals(0)[0].Hours==4.5,"same-name projects, repeated entries and duplicate IDs");
         Assert(r.Totals(1).Sum(x=>x.Hours)==11.5 && r.Totals(2).Sum(x=>x.Hours)==41.5,"week and month totals");
         Assert(!new ReportCache{From="2026-01-01",To=r.To,Items=s.Entries}.Covers(r),"incomplete offline month blocked");
-        ExcelExport.Save(r,"boundary.xlsx");
+        ExcelExport.Save(r,Path.Combine(Store.Root,"boundary.xlsx"));
         var leap=new ProjectReport(s,new DateTime(2024,2,1),d);
         Assert(leap.To=="2024-02-29" && leap.Totals(0).Count==0,"leap month and empty periods");
-        ExcelExport.Save(leap,"empty.xlsx");
+        ExcelExport.Save(leap,Path.Combine(Store.Root,"empty.xlsx"));
     }
     static async Task Integration(){
         var s=new Workspace();

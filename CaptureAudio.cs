@@ -69,8 +69,31 @@ static class AudioNative {
 }
 sealed class RecordingClock {
     public long Origin;public double End=-1;
+    readonly object sync=new object();readonly List<long[]> pauses=new List<long[]>();
+    public bool Paused {get{lock(sync)return pauses.Count>0&&pauses[pauses.Count-1][1]==0;}}
     public static long Now {get{return (long)(Stopwatch.GetTimestamp()*(10000000.0/Stopwatch.Frequency));}}
-    public double Seconds {get{return End>=0?End:Math.Max(0,(Now-Origin)/10000000.0);}}
+    public double Seconds {get{if(End>=0)return End;long mapped;Map(Now,out mapped);return Math.Max(0,(mapped-Origin)/10000000.0);}}
+    public void Pause(){PauseAt(Now);}
+    public void Resume(){ResumeAt(Now);}
+    internal void PauseAt(long at){lock(sync){if(pauses.Count==0||pauses[pauses.Count-1][1]!=0)pauses.Add(new[]{at,0L});}}
+    internal void ResumeAt(long at){lock(sync){if(pauses.Count>0&&pauses[pauses.Count-1][1]==0)pauses[pauses.Count-1][1]=at;}}
+    internal bool Map(long at,out long mapped){
+        lock(sync){long removed=0;bool active=true;foreach(var pause in pauses){if(at<pause[0])break;long end=pause[1]==0?at:Math.Min(at,pause[1]);removed+=Math.Max(0,end-pause[0]);if(pause[1]==0||at<pause[1])active=false;}mapped=at-removed;return active;}
+    }
+}
+sealed class AudioLevel {
+    public double Peak,Rms;public bool Clipping;
+    internal void Update(byte[] packet,byte[] format){
+        if(packet==null){Peak=Rms=0;Clipping=false;return;}
+        int tag=BitConverter.ToUInt16(format,0),bits=BitConverter.ToUInt16(format,14),size=bits/8;
+        if(tag==65534&&format.Length>=40)tag=BitConverter.ToUInt16(format,24);
+        double sum=0,peak=0;int count=0;
+        for(int i=0;size>0&&i+size<=packet.Length;i+=size){
+            double value=0;if(tag==3&&bits==32)value=BitConverter.ToSingle(packet,i);else if(tag==1&&bits==16)value=BitConverter.ToInt16(packet,i)/32768.0;
+            else if(tag==1&&bits==24){int raw=packet[i]|packet[i+1]<<8|packet[i+2]<<16;if((raw&0x800000)!=0)raw|=unchecked((int)0xff000000);value=raw/8388608.0;}else if(tag==1&&bits==32)value=BitConverter.ToInt32(packet,i)/2147483648.0;
+            if(Double.IsNaN(value)||Double.IsInfinity(value))continue;peak=Math.Max(peak,Math.Abs(value));sum+=value*value;count++;
+        }Peak=peak;Rms=Math.Sqrt(sum/Math.Max(1,count));Clipping=peak>=.995;
+    }
 }
 // RF64 supports long recordings; packets use WASAPI's QPC timestamps on the shared recording timeline.
 sealed class AlignedWave:IDisposable {
@@ -109,6 +132,7 @@ sealed class AlignedWave:IDisposable {
     public void Dispose(){writer.Dispose();}
 }
 sealed class AudioCaptureWorker:IRecordingWorker {
+    public readonly AudioLevel Level=new AudioLevel();
     readonly string deviceId,path;readonly bool loopback;readonly RecordingClock clock;readonly ManualResetEventSlim start;
     readonly CancellationToken stop;public readonly TaskCompletionSource<bool> Ready=new TaskCompletionSource<bool>();
     public Task Work;
@@ -135,7 +159,8 @@ sealed class AudioCaptureWorker:IRecordingWorker {
                         // Reject corrupt timestamps rather than writing an enormous silence gap.
                         if(at>RecordingClock.Now+10000000 || at<clock.Origin-10000000)throw new Problem("An audio device returned an invalid timestamp. Reconnect the device and retry.");
                         byte[] packet=null;if((flags&2)==0){packet=new byte[checked((int)count*block)];Marshal.Copy(data,packet,0,packet.Length);}
-                        wave.Packet(packet,count,at,clock.Origin);
+                        long aligned;bool active=clock.Map(at,out aligned);Level.Update(active?packet:null,bytes);
+                        if(active)wave.Packet(packet,count,aligned,clock.Origin);
                     }finally{AudioNative.Check(capture.ReleaseBuffer(count));}
                     AudioNative.Check(capture.GetNextPacketSize(out next));
                 }

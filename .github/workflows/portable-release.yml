@@ -29,7 +29,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $fx="$env:windir/Microsoft.NET/Framework64/v4.0.30319"
-          $refs=@("/r:$fx/WPF/PresentationFramework.dll","/r:$fx/WPF/PresentationCore.dll","/r:$fx/WPF/WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll','/r:System.Security.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.IO.Compression.dll')
+          $refs=@("/r:$fx/WPF/PresentationFramework.dll","/r:$fx/WPF/PresentationCore.dll","/r:$fx/WPF/WindowsBase.dll",'/r:System.Xaml.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll','/r:System.Security.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.IO.Compression.dll','/r:System.Management.dll')
           $line=Get-Content build.ps1 | Where-Object {$_ -match '^\$files='} | Select-Object -First 1
           $files=@([regex]::Matches($line,'"([^"]+\.cs)"') | ForEach-Object {$_.Groups[1].Value})
           if($files.Count -lt 15){throw 'Missing source manifest'}
@@ -49,10 +49,15 @@ jobs:
           if($env:RELEASE_REF -notmatch '^v\d+\.\d+\.\d+$'){throw 'Invalid release branch'}
           $version=$env:RELEASE_REF.Substring(1)
           Copy-Item tools/ffmpeg/ffmpeg.exe dist/portable
+          Copy-Item tools/ffmpeg/ffprobe.exe dist/portable
           Copy-Item tools/ffmpeg/LICENSE dist/portable/FFMPEG-LICENSE.txt
           Copy-Item RECORDING.md,THIRD-PARTY.md,RELEASE-NOTES.md dist/portable
           if(Test-Path MEETING-ASSISTANT.md){Copy-Item MEETING-ASSISTANT.md dist/portable}
-          $hashes=@(Get-ChildItem dist/portable -File | ForEach-Object {"$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"})
+          if(Test-Path MEETING-VALIDATION.md){Copy-Item MEETING-VALIDATION.md dist/portable}
+          if(Test-Path START-HERE.txt){Copy-Item START-HERE.txt,Launch-QuickTrack.cmd dist/portable}
+          if(Test-Path benchmarks){Copy-Item benchmarks dist/portable -Recurse}
+          $portableRoot=(Resolve-Path dist/portable).Path
+          $hashes=@(Get-ChildItem dist/portable -File -Recurse | ForEach-Object {"$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.FullName.Substring($portableRoot.Length+1).Replace('\','/'))"})
           $hashes | Set-Content dist/portable/SHA256SUMS.txt
           Compress-Archive -Path dist/portable/* -DestinationPath "dist/HarvestQuickTrack-$version-recording.zip" -CompressionLevel Optimal
           $zip=Get-Item "dist/HarvestQuickTrack-$version-recording.zip"
@@ -65,7 +70,11 @@ jobs:
           $ErrorActionPreference='Stop'
           $version=$env:RELEASE_REF.Substring(1)
           gh release view $env:RELEASE_REF --repo $env:GITHUB_REPOSITORY *> $null
-          if($LASTEXITCODE -ne 0){gh release create $env:RELEASE_REF --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Harvest QuickTrack $version" --notes-file RELEASE-NOTES.md}
+          if($LASTEXITCODE -ne 0){
+            $preview=@()
+            if($version -eq '2.0.0'){$preview=@('--prerelease')}
+            gh release create $env:RELEASE_REF --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Harvest QuickTrack $version" --notes-file RELEASE-NOTES.md @preview
+          }
           if($LASTEXITCODE){throw 'Release creation failed'}
           gh release upload $env:RELEASE_REF "dist/HarvestQuickTrack-$version-recording.zip" "dist/SHA256SUMS-$version.txt" dist/validation.txt --repo $env:GITHUB_REPOSITORY --clobber
           if($LASTEXITCODE){throw 'Release upload failed'}

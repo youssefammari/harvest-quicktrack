@@ -1,0 +1,15 @@
+{
+  "Cases": [{
+    "Id": "authorized-fr-en-darija-utterance",
+    "Audio": "your-authorized-recording.wav",
+    "Reference": "your-human-reference.txt",
+    "Hypothesis": "your-transcript-corrected.json",
+    "Report": null,
+    "Language": "mixed-fr-en-ary",
+    "NormalizeDarija": false,
+    "TechnicalTerms": ["BeyondTrust", "SSH"],
+    "Languages": [{"Start": 0, "End": 4, "Language": "fr"}, {"Start": 4, "End": 7, "Language": "ary"}, {"Start": 7, "End": 10, "Language": "en"}],
+    "ExpectedFacts": [{"Key": "human-annotated phrase in report language", "Status": "Proposed", "Owner": null, "Deadline": null}]
+  }],
+  "Runs": []
+}

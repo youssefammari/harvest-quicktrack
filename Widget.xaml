@@ -139,6 +139,7 @@
 <Button Name="DemoReports" Content="Preview reports with sample data" Style="{StaticResource flat}" Margin="0,6,0,0"/>
 <Button Name="CalendarSetup" Content="View Outlook calendar" Style="{StaticResource flat}"/>
 <Button Name="RecorderSetup" Content="Record audio or screen" Style="{StaticResource flat}" Foreground="{DynamicResource Accent}"/>
+<Button Name="AssistantSetup" Content="Local meeting assistant" Style="{StaticResource flat}" Foreground="{DynamicResource Accent}"/>
 </StackPanel>
 <Button Name="Back" Content="Back" Margin="0,6,0,0"/>
 </StackPanel>
@@ -268,6 +269,7 @@
 <TextBlock Name="CalSubject" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis"/>
 <TextBlock Name="CalWhen" Margin="0,5,0,2" TextWrapping="Wrap"/>
 <TextBlock Name="CalBy" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
+<Button Name="CalRecordMeeting" Content="Record Meeting" Margin="0,6,0,0"/>
 </StackPanel></Border>
 <TextBlock Style="{StaticResource label}" Text="Event date"/><ComboBox Name="CalDay"/>
 <TextBlock Style="{StaticResource label}" Text="Client and project"/><ComboBox Name="CalProject" DisplayMemberPath="Label"/>
@@ -363,6 +365,7 @@
 </StackPanel>
 </StackPanel>
 <StackPanel Name="RecorderPanel" Visibility="Collapsed">
+<Button Name="AssistantOpen" Content="Local meeting assistant · transcripts and reports" Margin="0,0,0,8"/>
 <DockPanel Margin="0,0,0,10"><Button Name="RecordBack" DockPanel.Dock="Right" Content="←  Back"/><TextBlock Text="Recordings" FontSize="21" FontWeight="SemiBold"/></DockPanel>
 <ScrollViewer Name="RecorderScroll" MaxHeight="490" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
 <StackPanel Name="RecordConfiguration">
@@ -376,12 +379,17 @@
 <DockPanel Margin="0,5,0,5"><Button Name="RecordStop" DockPanel.Dock="Right" Content="Stop and save" Margin="7,0,0,0"/><Button Name="RecordStart" Content="Start recording" Style="{StaticResource primary}"/></DockPanel>
 <TextBlock Name="RecordStatus" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" Margin="3,5"/>
 <Button Name="RecordSettingsToggle" Content="Recording settings" Style="{StaticResource flat}" Margin="0,4"/>
+<WrapPanel><Button Name="RecordPause" Content="Pause" Margin="0,3,5,3"/><Button Name="RecordAdvanced" Content="Quality, levels, devices &amp; area" Margin="0,3,0,3"/><Button Name="RecordPreview" Content="Preview source" Margin="0,3,0,3"/></WrapPanel>
+<TextBlock Name="RecordLevels" TextWrapping="Wrap" Margin="3,5"/>
 <StackPanel Name="RecordSettings" Visibility="Collapsed"><TextBlock Text="Recording settings" FontWeight="SemiBold" Margin="2,12,0,4"/>
 <TextBlock Text="Save recordings in" Style="{StaticResource label}"/><DockPanel><Button Name="RecordFolderBrowse" DockPanel.Dock="Right" Content="Browse" Margin="5,0,0,0"/><TextBox Name="RecordFolderPath" AutomationProperties.Name="Recording folder"/></DockPanel>
 <TextBlock Text="FFmpeg encoder (blank uses bundled encoder)" Style="{StaticResource label}"/><DockPanel><Button Name="RecordEncoderBrowse" DockPanel.Dock="Right" Content="Browse" Margin="5,0,0,0"/><TextBox Name="RecordEncoderPath" AutomationProperties.Name="FFmpeg executable path"/></DockPanel>
 <Button Name="RecordSettingsSave" Content="Save recording settings" Margin="0,7,0,0"/>
 </StackPanel>
-<TextBlock Text="Recording history" FontWeight="SemiBold" FontSize="16" Margin="2,16,0,5"/><StackPanel Name="RecordingHistory"/>
+<TextBlock Text="Recording history" FontWeight="SemiBold" FontSize="16" Margin="2,16,0,5"/>
+<TextBox Name="RecordHistorySearch" ToolTip="Filter by title, date, state, project or processing state"/>
+<ComboBox Name="RecordHistoryMode" SelectedIndex="0" Margin="0,5"><ComboBoxItem Content="All recording types"/><ComboBoxItem Content="Audio Recording"/><ComboBoxItem Content="Screen &amp; Audio Recording"/></ComboBox>
+<StackPanel Name="RecordingHistory"/>
 </StackPanel></ScrollViewer>
 </StackPanel>
 <StackPanel Name="Settings" Visibility="Collapsed">

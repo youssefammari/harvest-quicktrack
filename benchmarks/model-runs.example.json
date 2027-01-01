@@ -1,0 +1,13 @@
+{
+  "Cases": [{"Id": "replace-with-authorized-case", "Audio": "your-recording.wav", "Reference": "your-reference.txt", "Language": "fr", "NormalizeDarija": false, "TechnicalTerms": [], "Languages": [], "ExpectedFacts": []}],
+  "Runs": [
+    {"Name": "Base Q5 CPU", "AsrModel": "whisper-base-q5", "AsrOnly": true, "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Small Q5 CPU", "AsrModel": "whisper-small-q5", "AsrOnly": true, "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Large Turbo Q5 CPU", "AsrModel": "whisper-large-turbo-q5", "AsrOnly": true, "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Darija 0.6B experimental", "AsrModel": "fihria-0.6b", "AsrOnly": true, "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Darija 1.7B experimental", "AsrModel": "fihria-1.7b", "AsrOnly": true, "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Small plus Qwen 1.7B", "AsrModel": "whisper-small-q5", "LlmModel": "qwen3-1.7b-q4", "AsrOnly": false, "OutputLanguage": "French", "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Small plus Qwen 4B", "AsrModel": "whisper-small-q5", "LlmModel": "qwen3-4b-q4", "AsrOnly": false, "OutputLanguage": "French", "Threads": 4, "Context": 4096, "SegmentSeconds": 20},
+    {"Name": "Small plus Qwen 8B", "AsrModel": "whisper-small-q5", "LlmModel": "qwen3-8b-q4", "AsrOnly": false, "OutputLanguage": "French", "Threads": 4, "Context": 4096, "SegmentSeconds": 20}
+  ]
+}

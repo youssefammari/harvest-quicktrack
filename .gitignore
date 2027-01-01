@@ -16,5 +16,7 @@
 test-results.txt
 /upgrade-tests/
 /tools/ffmpeg/*
+/tools/whisper/
+/tools/llama/
 !/tools/ffmpeg/LICENSE
 !/tools/ffmpeg/DOWNLOAD-SHA256.txt

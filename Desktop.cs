@@ -18,8 +18,8 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.9.0.0")]
-[assembly: AssemblyFileVersion("1.9.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 [assembly: AssemblyProduct("Harvest QuickTrack")]
 
 partial class Desktop {
@@ -44,6 +44,8 @@ partial class Desktop {
     bool Confirm(string question){return MessageBox.Show(w,question,"Harvest QuickTrack",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;}
     void Bind(string name,Action fn){B(name).Click+=(a,b)=>fn();}
     [STAThread] public static void Main(string[] args){
+        MeetingFiles.EnableLongPaths();
+        if(args.Length>0&&args[0]=="--benchmark"){Environment.Exit(MeetingBenchmark.Run(args));return;}
         bool demo=args.Contains("--demo");
         bool owner;
         using(var mutex=new Mutex(true,@"Local\HarvestQuickTrack"+(demo?"Preview":""),out owner)){
@@ -68,7 +70,7 @@ partial class Desktop {
         if(s.X>=0 && s.Y>=0){w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=s.X;w.Top=s.Y;}
         w.SizeChanged+=(a,b)=>Fit();
         Find<Grid>("Grip").MouseLeftButtonDown+=(a,b)=>{if(b.LeftButton==MouseButtonState.Pressed){w.DragMove();Fit();s.X=w.Left;s.Y=w.Top;Persist();}};
-        Bind("ExitDot",Exit);
+        Bind("ExitDot",()=>{if(s.Recording.CloseToTray)w.Hide();else Exit();});
         Bind("ZoomDot",()=>{if(!busy){if(Find<StackPanel>("MainPanel").IsVisible)Expand(!expanded);else Home();}});
         Find<Slider>("Transparency").ValueChanged+=(o,e)=>PreviewTheme();
         Check("Light").Click+=(o,e)=>PreviewTheme();
@@ -100,7 +102,7 @@ partial class Desktop {
             if(s.Running()==null||s.Running().Key!=p.Key)Run(()=>Toggle(true));
         };
         Find<DatePicker>("Day").DisplayDateEnd=DateTime.Today;
-        InitCalendar();InitReports();InitDescriptions();InitRecording();Theme();Home();
+        InitCalendar();InitReports();InitDescriptions();InitRecording();InitMeeting();Theme();Home();
     }
     public void Attach(){
         w.SourceInitialized+=(a,b)=>Shell();

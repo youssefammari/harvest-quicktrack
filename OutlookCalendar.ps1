@@ -1,4 +1,4 @@
-﻿# Executed in a short-lived Windows PowerShell STA. No Outlook data is written to disk.
+# Executed in a short-lived Windows PowerShell STA. No Outlook data is written to disk.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -62,6 +62,8 @@ try {
             $organizer = ''
             try { $organizer = [string]$appointment.Organizer } catch {}
             $uid = [string]$appointment.EntryID
+            $invitees = @()
+            try { $invitees = @($appointment.Recipients | ForEach-Object { [string]$_.Name }) } catch {}
             if (!$uid) { $uid = [string]$appointment.GlobalAppointmentID }
             $events.Add([pscustomobject]@{
                 CalendarName = $source.Label
@@ -70,6 +72,7 @@ try {
                 End = $b.ToString('yyyy-MM-ddTHH:mm:ss', $invariant)
                 Minutes = [int]$appointment.Duration
                 Organizer = $organizer
+                Invitees = $invitees
                 AllDay = [bool]$appointment.AllDayEvent
                 Cancelled = ([int]$appointment.MeetingStatus -band 4) -ne 0
                 Uid = $uid

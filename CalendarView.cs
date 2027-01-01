@@ -26,6 +26,7 @@ partial class Desktop {
         calFrom.SelectedDateChanged+=(o,e)=>ResetCustom();
         calThrough.SelectedDateChanged+=(o,e)=>ResetCustom();
         Bind("Calendar",OpenCalendar);Bind("CalendarSetup",OpenCalendar);
+        Bind("CalRecordMeeting",RecordCalendarMeeting);
         foreach(var item in ranges){string period=item;Bind("Cal"+item,()=>SwitchRange(period));}
         Bind("CalLoad",()=>Run(LoadCalendar));
         Bind("CalClearName",()=>{Box("CalName").Clear();Run(LoadCalendar);});

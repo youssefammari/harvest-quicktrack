@@ -1,10 +1,14 @@
-# Harvest QuickTrack 1.9.0
+# Harvest QuickTrack 2.0 preview
 
-Adds exactly two recording modes to the existing Harvest agent: Audio Recording (Opus, no video) and Screen & Audio Recording (VP9/Opus WebM). Harvest time tracking, Outlook import and under-eight-hour bulk manual time remain available.
+Adds a local meeting assistant to the existing Windows Harvest agent: offline ASR, versioned transcript editing, structured French/English report drafts, evidence review, approved document exports, optional OCR, model management and local benchmarks. Recorder improvements include pause/resume, synchronized source sidecars, quality profiles, device replacement while paused, custom areas/preview, hotkeys, storage guards and partial recovery. Exactly two recording modes remain: Audio Recording and Screen & Audio Recording.
 
-[Download recording bundle with FFmpeg](https://github.com/youssefammari/harvest-quicktrack/releases/download/v1.9.0/HarvestQuickTrack-1.9.0-recording.zip) · [Source ZIP](https://github.com/youssefammari/harvest-quicktrack/archive/refs/heads/v1.9.0.zip) · [Recording guide](RECORDING.md) · [Validation](RECORDING-VALIDATION.md)
+[Download 2.0 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.0.0/HarvestQuickTrack-2.0.0-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
 
-The bundle is built and published by the repository's portable-release workflow. Extract it, exit QuickTrack from the tray, and keep the executable and FFmpeg together. [App-only download](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.9.0/HarvestQuickTrack-1.9.0.exe) requires an existing FFmpeg encoder; its checksum is in SHA256SUMS-1.9.0.txt. The portable app is unsigned. Physical microphone/headset operation remains unverified; the codec/UI checks and generated-window capture test passed.
+Extract the complete ZIP, exit the older QuickTrack from its tray menu and run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Open **Local meeting assistant → Model manager** to explicitly download/import the local runtimes/models. No model weights are bundled or downloaded automatically. Then record/import, queue processing, review transcript/facts, approve and export. See `START-HERE.txt` in the bundle.
+
+AI is a preview: real multilingual/Darija accuracy and physical audio/headset behavior remain unverified. The application builds and automated codec/workflow tests pass; tests use synthetic content and local CLI test processes, not model-quality measurements. Optional ClickUp, MoulSot and AV1 execution are not enabled. The portable app is unsigned. Existing Harvest time tracking, bulk calendar modification/removal and multi-date manual time remain available.
+
+[Previous recording release 1.9.0](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v1.9.0) remains available independently.
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 

@@ -12,6 +12,7 @@ class Pick {
     public override string ToString(){return T.name;}
 }
 class Change {
+    public string RecordingKey;
     public string CalendarKey;
     public string Kind,Day,Notes,From,To,Version,Reason;
     public long P,T,Id;
@@ -26,11 +27,17 @@ class Change {
     }
 }
 class Workspace {
+    public MeetingSettings Meeting=new MeetingSettings();
+    public List<InstalledModel> Models=new List<InstalledModel>();
+    public List<MeetingJob> Jobs=new List<MeetingJob>();
+    public List<DictionaryEntry> Dictionary=new List<DictionaryEntry>();
+    public Dictionary<string,long> RecordingImports=new Dictionary<string,long>();
     public RecordingSettings Recording=new RecordingSettings();
     public List<RecordingItem> Recordings=new List<RecordingItem>();
     public int AiLanguage,AiStyle; public bool AdvancedWriter;
     public Dictionary<string,long> Imported=new Dictionary<string,long>();
     public void RecordImport(Change change,Entry result){
+        if(change.RecordingKey!=null && result!=null && result.id>0)RecordingImports[change.RecordingKey]=result.id;
         if(change.Kind=="delete"){
             foreach(var key in Imported.Where(x=>x.Value==change.Id).Select(x=>x.Key).ToList())Imported.Remove(key);
         }else if(change.CalendarKey!=null && result!=null && result.id>0)Imported[change.CalendarKey]=result.id;
