@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -7,7 +7,11 @@ partial class Desktop {
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr handle,int id,uint modifiers,uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr handle,int id);
     void Reveal(){w.Show();w.Activate();Fit();}
-    void Exit(){if(!busy)w.Close();else Notice("Wait for the current operation to finish.");}
+    async void Exit(){
+        if(busy||recordOperation){Notice("Wait for the current operation to finish.");return;}
+        if(recording!=null){if(!Confirm("Stop and save the current recording before exiting?"))return;await StopRecordingAsync();}
+        if(!RecordingActive)w.Close();
+    }
     void Trigger(){if(DraftOpen){Reveal();return;}if(api!=null||preview){if(Find<System.Windows.Controls.StackPanel>("MainPanel").Visibility==Visibility.Visible)Run(()=>Toggle(false));else Reveal();}else Reveal();}
     void Shell(){
         var handle=new WindowInteropHelper(w).Handle;
@@ -17,11 +21,12 @@ partial class Desktop {
         }
         var menu=new Forms.ContextMenuStrip();
         menu.Items.Add("Show QuickTrack",null,(o,e)=>Reveal());
-        menu.Items.Add("Start / stop",null,(o,e)=>Trigger());
+        menu.Items.Add("Start / stop Harvest timer",null,(o,e)=>Trigger());
+        AddRecordingTray(menu);
         menu.Items.Add("Exit",null,(o,e)=>Exit());
         tray=new Forms.NotifyIcon{Text=preview?"QuickTrack preview":"Harvest QuickTrack",Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location),ContextMenuStrip=menu,Visible=true};
         tray.MouseClick+=(o,e)=>{if(e.Button==Forms.MouseButtons.Left)Reveal();};
-        w.Closing+=(o,e)=>{if(busy){e.Cancel=true;Notice("Finishing sync. Try again shortly.");}};
+        w.Closing+=(o,e)=>{if(busy||RecordingActive){e.Cancel=true;Notice(RecordingActive?"Stop and save the recording before closing QuickTrack.":"Finishing sync. Try again shortly.");}};
         w.Closed+=(o,e)=>{
             if(hotH)UnregisterHotKey(handle,1);if(hotT)UnregisterHotKey(handle,2);
             tray.Visible=false;tray.Dispose();menu.Dispose();if(api!=null)api.Dispose();

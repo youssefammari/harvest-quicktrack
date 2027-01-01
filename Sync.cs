@@ -26,6 +26,8 @@ class Change {
     }
 }
 class Workspace {
+    public RecordingSettings Recording=new RecordingSettings();
+    public List<RecordingItem> Recordings=new List<RecordingItem>();
     public int AiLanguage,AiStyle; public bool AdvancedWriter;
     public Dictionary<string,long> Imported=new Dictionary<string,long>();
     public void RecordImport(Change change,Entry result){

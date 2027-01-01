@@ -18,8 +18,8 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 [assembly: AssemblyProduct("Harvest QuickTrack")]
 
 partial class Desktop {
@@ -100,7 +100,7 @@ partial class Desktop {
             if(s.Running()==null||s.Running().Key!=p.Key)Run(()=>Toggle(true));
         };
         Find<DatePicker>("Day").DisplayDateEnd=DateTime.Today;
-        InitCalendar();InitReports();InitDescriptions();Theme();Home();
+        InitCalendar();InitReports();InitDescriptions();InitRecording();Theme();Home();
     }
     public void Attach(){
         w.SourceInitialized+=(a,b)=>Shell();
@@ -152,7 +152,7 @@ partial class Desktop {
     void Page(string name){
         if(name!="CalendarPanel")ClearCalendar();
         if(name!="ReportPanel")ResetUnderHours();
-        foreach(string panel in new[]{"MainPanel","Account","Settings","ReportPanel","CalendarPanel"})Show(panel,panel==name);
+        foreach(string panel in new[]{"MainPanel","Account","Settings","ReportPanel","CalendarPanel","RecorderPanel"})Show(panel,panel==name);
         Show("Expand",name=="MainPanel");Show("Back",api!=null);Show("Prefs",name!="ReportPanel"&&name!="CalendarPanel");
         B("ZoomDot").IsEnabled=name!="Account"||api!=null;
         B("ZoomDot").ToolTip=name=="MainPanel"?"Toggle compact mode":"Return to QuickTrack";
@@ -196,6 +196,7 @@ partial class Desktop {
         if(startupDenied)Notice("Preferences saved. Windows blocked the startup setting.");
     }
     void Logout(){
+        if(RecordingActive){Notice("Stop and save the current recording before disconnecting.");return;}
         if(s.Local!=null||s.Queue.Count>0){Notice("Finish local tracking and resolve pending changes before disconnecting.");return;}
         if(!Confirm("Remove this device’s credential, preferences and cache? Harvest timers will keep running."))return;
         Vault.Clear();if(api!=null)api.Dispose();api=null;verified=online=false;s=new Workspace();Persist();Cancel();Box("Notes").Clear();Theme();Home();

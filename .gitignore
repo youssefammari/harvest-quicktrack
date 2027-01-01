@@ -15,3 +15,6 @@
 .vs/
 test-results.txt
 /upgrade-tests/
+/tools/ffmpeg/*
+!/tools/ffmpeg/LICENSE
+!/tools/ffmpeg/DOWNLOAD-SHA256.txt

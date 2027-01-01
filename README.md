@@ -1,10 +1,14 @@
-# Harvest QuickTrack 1.8.0
+# Harvest QuickTrack 1.9.0
 
-Version 1.8.0 includes calendar bulk modification/removal and adds manual Harvest time to multiple selected dates in Under 8 hours.
+Adds exactly two recording modes to the existing Harvest agent: Audio Recording (Opus, no video) and Screen & Audio Recording (VP9/Opus WebM). Harvest time tracking, Outlook import and under-eight-hour bulk manual time remain available.
+
+[Download recording bundle with FFmpeg](https://github.com/youssefammari/harvest-quicktrack/releases/download/v1.9.0/HarvestQuickTrack-1.9.0-recording.zip) · [Source ZIP](https://github.com/youssefammari/harvest-quicktrack/archive/refs/heads/v1.9.0.zip) · [Recording guide](RECORDING.md) · [Validation](RECORDING-VALIDATION.md)
+
+The bundle is built and published by the repository's portable-release workflow. Extract it, exit QuickTrack from the tray, and keep the executable and FFmpeg together. [App-only download](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.9.0/HarvestQuickTrack-1.9.0.exe) requires an existing FFmpeg encoder; its checksum is in SHA256SUMS-1.9.0.txt. The portable app is unsigned. Physical microphone/headset operation remains unverified; the codec/UI checks and generated-window capture test passed.
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
-## Windows download
+## Previous Windows version 1.8.0
 
 [Download QuickTrack 1.8.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.8.0/HarvestQuickTrack-1.8.0.exe) · [SHA-256 checksum](SHA256SUMS-1.8.0.txt)
 

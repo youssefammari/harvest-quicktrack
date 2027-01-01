@@ -220,6 +220,12 @@ class Tests {
     public static void Assert(bool pass,string title){if(!pass)throw new Exception(title);Console.WriteLine("PASS "+title);}
     [STAThread] static int Main(string[] args){
         try{
+            if(args.Contains("--graphics-smoke")){RecordingTests.GraphicsSmoke();return 0;}
+            if(args.Contains("--recording-devices")){
+                var outputs=AudioNative.Devices(true);var inputs=AudioNative.Devices(false);var targets=ScreenTarget.Enumerate();
+                Assert(outputs.All(d=>!String.IsNullOrEmpty(d.Id)) && inputs.All(d=>!String.IsNullOrEmpty(d.Id)),"Windows audio endpoint enumeration returns selectable device IDs");
+                Console.WriteLine("Read-only inventory: "+outputs.Count+" output devices, "+inputs.Count+" microphones, "+targets.Count+" screen/window targets. No capture started.");return 0;
+            }
             if(args.Contains("--binary-file")){
                 Console.OutputEncoding=new System.Text.UTF8Encoding(false);
                 // Read the named pipe as a native binary file, like the completion executable.
@@ -237,8 +243,9 @@ class Tests {
             CheckReport();UnderHoursTests.Check().GetAwaiter().GetResult();
             CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
             Integration().GetAwaiter().GetResult();
+            RecordingTests.Check().GetAwaiter().GetResult();
             new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckManageRemoteUi();new Desktop(true).CheckUnderHoursUi();new Desktop(true).CheckUnderManualUi();new Desktop(true).CheckUnderManualOfflineUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
-            return 0;
+            new Desktop(true).CheckRecordingUi();new Desktop(true).CheckRecordingPersistenceFailureUi();return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
     static async Task CheckDescriptions(){

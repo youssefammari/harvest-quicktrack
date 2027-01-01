@@ -1,4 +1,15 @@
-# QuickTrack 1.8.0
+# QuickTrack 1.9.0
+
+Adds exactly two recording modes to the Harvest agent:
+
+- Audio Recording: independent output-device and microphone choices, independent source switches, Opus output and no video capture.
+- Screen & Audio Recording: a selected screen or application window, system audio and microphone on a shared timeline, saved as VP9/Opus WebM.
+
+Recording controls, persistent settings, visible active status, tray starts/stop/history, failure handling and recording history are included. Windows.Graphics.Capture uses explicit source handles; WASAPI loopback captures the selected audio output, including headphones. Recordings stay local and are separate from Harvest time entries.
+
+Use the portable recording ZIP with its bundled FFmpeg encoder. See RECORDING.md for usage, test coverage and remaining live-device checks. This is an unsigned release based on 1.8.0. The release workflow builds the portable encoder bundle and runs regression tests.
+
+## Previous version 1.8.0
 
 Includes the calendar bulk edit/remove functionality from 1.7.0.
 
