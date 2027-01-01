@@ -1,4 +1,4 @@
-﻿# Harvest API v2 integration
+# Harvest API v2 integration
 
 ## Authentication and identity
 
@@ -46,6 +46,12 @@ Draft generation makes no Harvest API request. The project and task are used as 
 QuickTrack validates every selected occurrence before writing the group to the local queue. Each entry has its own calendar key, local spent_date, notes and duration. For duration accounts 120 minutes becomes 2 hours per entry. For timestamp accounts each event uses its own started_time and a calculated ended_time. The review total is never sent as the duration of an individual entry.
 
 A single local save persists the group before synchronization. A failed local save rolls back the additions in memory. The normal synchronization loop checks for existing entries on each date before sending a separate POST for that event. Each acknowledged import has its own receipt. The remote writes are independent. A connection failure can leave part of a group pending. The existing uncertain-delivery safeguard prevents automatic replay of an unconfirmed POST. Review unresolved entries in the tracker.
+
+## Multiple event modification and removal
+
+The Calendar action selector limits selection to new events or saved import receipts. For modification and removal, online review reads each receipt's ID with GET time_entries/{id}; offline review uses the cached entry. The review uses saved Harvest notes, spent_date, assignment, duration and updated_at, rather than rebuilding those values from the Outlook appointment. A blank edit assignment or minutes override preserves the existing values. Timestamp overrides retain the saved start time.
+
+CalendarBatch creates edit or delete changes with the original ID, version and local calendar fingerprint. The entire plan is validated and persisted to the normal journal before sync. Modifications use PATCH time_entries/{id}, removals use DELETE time_entries/{id}. Sync checks the current server version and blocks locked or running entries before either operation. Successful edits keep the receipt; only acknowledged deletion removes it. Pending edits/removals display Pending and cannot be selected again. Completion counts come from remaining journal changes, so an existing import receipt cannot falsely count a pending modification as complete. Interrupted groups follow the existing retry and uncertain-delivery rules.
 
 ## Under-eight-hour report
 

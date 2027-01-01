@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -66,7 +66,7 @@ class Harvest:IDisposable {
         http.Timeout=TimeSpan.FromSeconds(15);
         http.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",token);
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/1.6.0 (Windows desktop client)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/1.7.0 (Windows desktop client)");
     }
     public void Dispose(){http.Dispose();}
     async Task<T> Call<T>(string path,string method="GET",object body=null) where T:class {

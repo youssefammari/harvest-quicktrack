@@ -61,7 +61,7 @@ partial class Desktop {
         };
         calDay.SelectionChanged+=(o,e)=>SetEventDay();
         Find<ScrollViewer>("CalForm").MaxHeight=Math.Max(210,Math.Min(550,SystemParameters.WorkArea.Height-180));
-        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(75,Math.Min(330,SystemParameters.WorkArea.Height-515));
+        Find<ScrollViewer>("CalScroll").MaxHeight=Math.Max(140,Math.Min(260,SystemParameters.WorkArea.Height-560));
     }
     void ClearCalendar(bool keepFilters=false){
         ResetBatch();
@@ -149,7 +149,7 @@ partial class Desktop {
             var day=item.Begin.Date<loadedRange.From?loadedRange.From:item.Begin.Date;
             var key=item.Key(day);
             string badge=item.Cancelled?"Cancelled":item.Begin.Date>DateTime.Today?"Upcoming":item.Begin.Date!=item.LastDay?"Multi-day":
-                s.Imported.ContainsKey(key)?"Added":s.Queue.Any(c=>c.CalendarKey==key)?"Pending":item.Minutes+" min";
+                s.Queue.Any(c=>c.CalendarKey==key || s.Imported.ContainsKey(key) && c.Id==s.Imported[key])?"Pending":s.Imported.ContainsKey(key)?"Added":item.Minutes+" min";
             var row=new StackPanel{Width=298};
             var heading=new DockPanel();
             var tag=new TextBlock{Text=badge,FontSize=12,Margin=new Thickness(8,0,0,0)};
@@ -199,7 +199,7 @@ partial class Desktop {
         if(selectedMeeting==null || calDay.SelectedItem==null)return;
         var day=CalendarDate();string key=selectedMeeting.Key(day);
         Box("CalAmount").Text=selectedMeeting.Prefill(day,s.Stamps);
-        string block=selectedMeeting.Cancelled?"This meeting was cancelled.":day>DateTime.Today?"Future dates are view-only.":s.Imported.ContainsKey(key)?"Already added for this date.":s.Queue.Any(x=>x.CalendarKey==key)?"This occurrence is waiting to sync.":
+        string block=selectedMeeting.Cancelled?"This meeting was cancelled.":day>DateTime.Today?"Future dates are view-only.":s.Imported.ContainsKey(key)?"Already added. Go back and choose Modify added or Remove added to manage its Harvest entry.":s.Queue.Any(x=>x.CalendarKey==key)?"This occurrence is waiting to sync.":
             !preview && api==null?"Connect to Harvest before adding time.":s.Picks.Count==0?"No assigned tasks. Refresh assignments in the tracker.":null;
         B("CalSave").IsEnabled=block==null;
         B("CalSave").Content=preview?"Add to sample timesheet":online?"Add to Harvest":"Queue for Harvest";

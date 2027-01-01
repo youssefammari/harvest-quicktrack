@@ -1,10 +1,14 @@
-# Harvest QuickTrack 1.6.0
+# Harvest QuickTrack 1.7.0
+
+Version 1.7.0 adds bulk modification and removal of calendar events already added to Harvest.
 
 A compact Windows widget for tracking time in Harvest. This independent client is built with native WPF and .NET Framework. The binary requires no Node, Rust, WebView or separate application server.
 
 ## Windows download
 
-[Download QuickTrack 1.6.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.6.0/HarvestQuickTrack-1.6.0.exe) · [SHA-256 checksum](SHA256SUMS-1.6.0.txt)
+[Download QuickTrack 1.7.0 for Windows x64](https://github.com/youssefammari/harvest-quicktrack/raw/refs/heads/v1.7.0/HarvestQuickTrack-1.7.0.exe) · [SHA-256 checksum](SHA256SUMS-1.7.0.txt)
+
+[Source ZIP](https://github.com/youssefammari/harvest-quicktrack/archive/refs/heads/v1.7.0.zip) · [Release notes](RELEASE-NOTES.md) · [Previous version 1.6.0](https://github.com/youssefammari/harvest-quicktrack/tree/v1.6.0)
 
 The portable app is unsigned. Exit your existing public edition from the tray and run the new executable from a stable folder. It uses the same per-user settings and credentials. The older installer and updaters in the repository belong to earlier versions.
 
@@ -39,6 +43,19 @@ Running time is captured when you search. Search again to refresh it. Unsynced c
 ![Review three meetings with 120 minutes each](screenshots/batch-review.png)
 
 Only enter time actually worked. The minutes override accepts whole numbers from 1 through 1,440. On accounts that require timestamps, each meeting keeps its own start time and the shared minutes determine its end. Choose a shorter duration or handle the event separately if the interval reaches midnight. All-day events need explicit minutes on duration accounts. Handle all-day events on timestamp accounts and multi-day meetings individually. Future dates, cancelled meetings, and already added or pending occurrences cannot be selected.
+
+## Modify or remove added calendar entries
+
+1. Open **Calendar** and load the events. Set **Action** to **Modify added** or **Remove added**. Check individual events marked **Added**, or use **Select all** for the eligible results. Changing the action clears the selection.
+2. Select **Modify events** to review the saved Harvest notes, dates, assignments and durations. Edit notes independently. Leave project/task and **Minutes each** blank to keep each entry's saved values, or choose one assignment and/or minutes override for all selected entries. On timestamp accounts, a minutes override keeps each saved Harvest start time.
+3. Select **Update entries in Harvest** to change the existing entries. Their Harvest IDs and calendar links are kept; no replacement entries are created. **Back** discards the draft and keeps the selection.
+4. For removal, select **Remove events**, review the saved entries, then select **Remove entries from Harvest** and confirm. This deletes the Harvest time entries. The Outlook appointments remain. A confirmed deletion clears the local import receipt so the event can be added again.
+
+Only events linked by this device's import receipts can be managed this way. Pending, locked and running entries cannot be selected. Online review fetches each saved entry, including older dates outside the tracker cache. Offline review requires a cached entry; changes are queued and checked against the saved Harvest version before syncing. A changed, locked or running server entry pauses the queue for review. A connection failure can leave only part of the selection completed; check the result counts and pending actions before retrying. Calendar filters and selection rules also apply to these actions.
+
+![Select added entries for modification](screenshots/batch-manage-select.png)
+![Review changes to added entries](screenshots/batch-modify.png)
+![Review entries for removal](screenshots/batch-remove.png)
 
 ## Built-in descriptions
 
@@ -89,7 +106,7 @@ Build locally on Windows with Windows PowerShell. Run `.\build.ps1` in the repos
 ## Install and connect
 
 1. Use a Windows 10 or 11 x64 PC with .NET Framework 4.8 or later. The files are unsigned. Follow your company’s software approval and personal access token policies before running them.
-2. Run **HarvestQuickTrack-1.6.0.exe** directly from a stable folder. Use one copy at a time.
+2. Run **HarvestQuickTrack-1.7.0.exe** directly from a stable folder. Use one copy at a time.
 3. In the wizard, open [Harvest developer settings](https://id.getharvest.com/developers) and create a personal access token if your organization permits it. Leave Account ID blank for automatic discovery and paste the token into the app. If prompted, enter the numeric Harvest account ID for your workspace. Keep the token private. Press **Verify and connect**. If the company blocks tokens, consult your Harvest administrator.
 4. Ensure the Windows date, time zone and Harvest profile time zone agree. Verify assignments and totals. Start and stop a legitimate work session, then use Sync to confirm the entry. No ongoing browser session is required.
 
@@ -140,6 +157,6 @@ In the expanded tracker, select **Reports** beside Sync. Select any past date or
 
 Reporting reads your Harvest time entries without posting pending changes. Sync first if you have offline work. Running entries are included as of the report timestamp. Refresh to update them. The last complete snapshot is protected in the local cache and can be reused offline if it covers the date range. On the connection screen, Preview reports with sample data lets you test downloads before sign-in.
 
-## Local updater builds
+## Legacy updater builds
 
-Only the portable app and source are published for version 1.6.0. After a local build, build-updater.ps1 packages the local executable and MSI. The updater checks the original public executable against supported versions 1.3.0, 1.4.0, 1.4.1, 1.4.2 and 1.5.0. Close QuickTrack from the tray before using an updater. Portable updates keep a backup beside the original executable.
+The updater scripts retained in this repository target version 1.6.0. They do not package this release. For 1.7.0, exit QuickTrack from the system tray and run the new portable executable from a stable folder. Existing per-user settings and credentials are retained. Only the portable executable and source are published for this version.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -116,6 +116,9 @@ class Sync {
                     var before=await api.Get(c.Id);
                     if(c.Version!=before.updated_at || (c.Kind=="stop" && !before.is_running)){
                         c.Reason="The entry changed in Harvest. Check it before discarding this local action.";save();return;
+                    }
+                    if((c.Kind=="edit"||c.Kind=="delete") && (before.is_locked||before.is_running)){
+                        c.Reason="The entry is locked or running in Harvest. Review it before changing time.";save();return;
                     }
                 }
                 if(c.Kind=="add"||c.Kind=="edit"){

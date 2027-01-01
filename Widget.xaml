@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Harvest QuickTrack" Width="432" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Harvest QuickTrack" Width="432" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen">
 <Window.Resources>
 <SolidColorBrush x:Key="Base" Color="#101012"/>
 <SolidColorBrush x:Key="Surface" Color="#232327"/>
@@ -227,11 +227,15 @@
 <Grid><TextBox Name="CalTitle" MaxLength="256" IsUndoEnabled="False" ToolTip="Filter meetings by any part of the title"/>
 <TextBlock Name="CalTitleHint" Text="Search loaded events" Margin="11,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/></Grid>
 </DockPanel>
-<DockPanel Name="BatchBar" Visibility="Collapsed" Margin="0,5,0,2">
+<StackPanel Name="BatchBar" Visibility="Collapsed" Margin="0,5,0,2">
+<DockPanel Margin="0,0,0,4"><TextBlock Text="Action" Width="70" VerticalAlignment="Center" FontWeight="SemiBold"/><ComboBox Name="BatchAction" ToolTip="Choose which calendar entries to select" AutomationProperties.Name="Calendar selection action"><ComboBoxItem Content="Add events"/><ComboBoxItem Content="Modify added"/><ComboBoxItem Content="Remove added"/></ComboBox></DockPanel>
+<DockPanel>
 <Button Name="BatchAll" Style="{StaticResource flat}" Content="Select all" Foreground="{DynamicResource Accent}" ToolTip="Select eligible events in the current results"/>
 <Button Name="BatchClear" Style="{StaticResource flat}" Content="Clear" Margin="3,0,0,0"/>
 <Button Name="BatchOpen" Style="{StaticResource primary}" Content="Assign selected" Padding="14,5" HorizontalAlignment="Right"/>
 </DockPanel>
+<TextBlock Name="BatchSelectionHint" TextWrapping="Wrap" Style="{StaticResource label}"/>
+</StackPanel>
 <ScrollViewer Name="CalScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="343"><StackPanel Name="CalEvents"/></ScrollViewer>
 <TextBlock Name="CalStatus" TextWrapping="Wrap" Style="{StaticResource label}"/>
 <TextBlock Name="BatchFeedback" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,3,0,0"/>
@@ -241,7 +245,7 @@
 <TextBlock Name="BatchTotal" DockPanel.Dock="Right" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
 <TextBlock Name="BatchTitle" FontSize="17" FontWeight="SemiBold"/>
 </DockPanel>
-<Border Style="{StaticResource card}" Padding="11">
+<Border Name="BatchFields" Style="{StaticResource card}" Padding="11">
 <StackPanel>
 <DockPanel><TextBlock Text="Project" Width="100" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="BatchProject" DisplayMemberPath="Label"/></DockPanel>
 <DockPanel Margin="0,6"><TextBlock Text="Task" Width="100" FontWeight="SemiBold" VerticalAlignment="Center"/><ComboBox Name="BatchTask"/></DockPanel>
@@ -251,7 +255,7 @@
 </Grid></DockPanel>
 </StackPanel>
 </Border>
-<TextBlock Text="Review dates and edit notes" FontWeight="SemiBold" Margin="3,13,0,5"/>
+<TextBlock Name="BatchReviewLabel" Text="Review dates and edit notes" FontWeight="SemiBold" Margin="3,13,0,5"/>
 <ScrollViewer Name="BatchScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="BatchRows"/></ScrollViewer>
 <TextBlock Name="BatchHelp" TextWrapping="Wrap" Style="{StaticResource label}"/>
 <Button Name="BatchSave" Style="{StaticResource primary}" Margin="0,4,0,0"/>
