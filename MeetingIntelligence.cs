@@ -123,6 +123,21 @@ static class MeetingIntelligence {
     }
     internal static string EvidenceAppendix(MeetingReport report){
         var b=new StringBuilder();b.AppendLine(report.Language=="French"?"\n## Annexe : citations originales\n":"\n## Appendix: original quotations\n");
-        foreach(var fact in report.Facts.Where(f=>f.Review=="Accepted"))foreach(var evidence in fact.Evidence)b.AppendLine(fact.Id+" / "+evidence.SegmentId+" ["+TranscriptSegment.Time(evidence.Start)+"] "+evidence.Quote);return b.ToString();
+        foreach(var fact in report.Facts.Where(f=>report.ReviewMethod=="Whole report"?f.Review!="Rejected":f.Review=="Accepted"))foreach(var evidence in fact.Evidence)b.AppendLine(fact.Id+" / "+evidence.SegmentId+" ["+TranscriptSegment.Time(evidence.Start)+"] "+evidence.Quote);return b.ToString();
+    }
+    internal static string RenderSimple(MeetingReport report,MeetingMetadata metadata){
+        bool fr=report.Language=="French";var b=new StringBuilder();b.AppendLine("# "+(report.Title??metadata.Title??(fr?"Compte rendu de réunion":"Meeting report"))).AppendLine();
+        if(!String.IsNullOrWhiteSpace(metadata.CalendarStart))b.AppendLine((fr?"Date : ":"Date: ")+metadata.CalendarStart);
+        if(!String.IsNullOrWhiteSpace(metadata.Project))b.AppendLine((fr?"Projet : ":"Project: ")+metadata.Project);
+        if(metadata.ConfirmedParticipants.Count>0)b.AppendLine((fr?"Participants confirmés : ":"Confirmed participants: ")+String.Join(", ",metadata.ConfirmedParticipants));
+        string[] headers=fr?new[]{"Points essentiels","Travaux réalisés","Configuration","Tests et résultats","Problèmes","Décisions","Propositions","Actions en attente","Actions planifiées"}:new[]{"Key points","Completed work","Configuration","Tests and results","Issues","Decisions","Proposals","Pending actions","Scheduled actions"};
+        string[] statuses=fr?new[]{"Observé","Réalisé","Proposé","En attente","Planifié","À clarifier"}:Statuses;
+        var facts=report.Facts.Where(f=>f.Review!="Rejected").ToList();
+        for(int i=0;i<Categories.Length;i++){
+            var group=facts.Where(f=>f.Category==Categories[i]).ToList();if(group.Count==0)continue;b.AppendLine().AppendLine("## "+headers[i]);
+            foreach(var fact in group){int at=Array.IndexOf(Statuses,fact.Status);b.Append("- ").Append(fact.Description);if(at>=0)b.Append(" [").Append(statuses[at]).Append("]");if(!String.IsNullOrWhiteSpace(fact.Owner))b.Append(fr?" — Responsable : ":" — Owner: ").Append(fact.Owner);if(!String.IsNullOrWhiteSpace(fact.Deadline))b.Append(fr?" — Échéance : ":" — Deadline: ").Append(fact.Deadline);b.AppendLine();}
+        }
+        if(facts.Count==0)b.AppendLine(fr?"Aucun élément établi. Vérifiez la transcription ou l'enregistrement.":"No facts established. Check the transcript or recording.");
+        if(facts.Any(f=>f.Flags.Count>0))b.AppendLine().AppendLine(fr?"À vérifier : des éléments incertains ont été signalés. Comparez ce compte rendu avec l'enregistrement avant de le partager.":"Check before sharing: uncertain information was flagged. Compare this report with the recording.");return b.ToString();
     }
 }

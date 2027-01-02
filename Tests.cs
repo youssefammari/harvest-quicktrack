@@ -241,8 +241,9 @@ class Tests {
                 Console.WriteLine("Réunion de suivi. [end of text]");return 0;
             }
             Store.Root=Path.Combine(Path.GetTempPath(),"hqt-test-"+Guid.NewGuid().ToString("N").Substring(0,8));
+            if(args.Contains("--simple-ui")){Directory.CreateDirectory(Store.Root);new Application();new Desktop(true).CheckSimpleMeetingUi();return 0;}
             if(args.Length==3&&args[0]=="--runtime-import"){Directory.CreateDirectory(Store.Root);MeetingTests.RuntimeImport(args[1],args[2]);return 0;}
-            if(args.Contains("--meeting-tests")){Directory.CreateDirectory(Store.Root);MeetingTests.Check().GetAwaiter().GetResult();new Application();new Desktop(true).CheckMeetingUi();return 0;}
+            if(args.Contains("--meeting-tests")){Directory.CreateDirectory(Store.Root);MeetingTests.Check().GetAwaiter().GetResult();new Application();new Desktop(true).CheckMeetingUi();new Desktop(true).CheckSimpleMeetingUi();return 0;}
             CheckDescriptions().GetAwaiter().GetResult();
             CheckReport();UnderHoursTests.Check().GetAwaiter().GetResult();
             CheckCalendar().GetAwaiter().GetResult();BatchTests.Check().GetAwaiter().GetResult();
@@ -250,7 +251,7 @@ class Tests {
             RecordingTests.Check().GetAwaiter().GetResult();
             MeetingTests.Check().GetAwaiter().GetResult();
             new Application();new Desktop(true).CheckUi();new Desktop(true).CheckDescriptionUi();new Desktop(true).CheckCalendarUi();new Desktop(true).CheckBatchUi();new Desktop(true).CheckManageRemoteUi();new Desktop(true).CheckUnderHoursUi();new Desktop(true).CheckUnderManualUi();new Desktop(true).CheckUnderManualOfflineUi(); if(args.Contains("--shell"))new Desktop(true).CheckShell();
-            new Desktop(true).CheckRecordingUi();new Desktop(true).CheckRecordingPersistenceFailureUi();new Desktop(true).CheckMeetingUi();return 0;
+            new Desktop(true).CheckRecordingUi();new Desktop(true).CheckRecordingPersistenceFailureUi();new Desktop(true).CheckMeetingUi();new Desktop(true).CheckSimpleMeetingUi();return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
     }
     static async Task CheckDescriptions(){

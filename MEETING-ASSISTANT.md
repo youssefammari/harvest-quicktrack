@@ -1,10 +1,20 @@
-# Local meeting assistant 2.0.1 preview
+# Local meeting assistant 2.1.0 preview
 
-This release extends the Windows Harvest agent. Recording still has exactly two modes: **Audio Recording** and **Screen & Audio Recording**. Local processing is a separate workspace, not a third recording mode. AI accuracy and live device compatibility have not been validated on a reference meeting corpus.
+This release extends the Windows Harvest agent with one recording/report page. Recording still has exactly two modes: **Audio Recording** and **Screen & Audio Recording**. AI accuracy and live device compatibility have not been validated on a reference meeting corpus.
+
+## Everyday use — one page
+
+Open **Record & report**. Choose the recording mode and press **Start recording**, then **Stop and save**. The saved recording is selected automatically. You can also select an earlier recording or click **Import video**.
+
+Choose French or English and click **Generate report**. The app reuses installed models and any saved transcript. Progress, errors and retry/cancel controls stay on this page. Read/edit the finished report, tick **I have checked this report**, then **Save Word** or **Save PDF**. The save dialog lets you choose the filename/folder; **Open saved files** opens that folder. Text edits create saved draft versions and require checking the report again. Transcript changes show a single instruction to generate an updated report before export.
+
+Individual fact acceptance is optional in the advanced tools. The normal workflow records explicit **whole-report review** without marking individual facts/evidence as accepted. Approval still binds the report and supporting transcript. Newly generated reports use a concise layout with useful sections, action owners/deadlines only when stated, and proposed/pending/completed statuses preserved. Uncertain information remains flagged for checking.
+
+**Audio devices & capture source**, **Recording options**, **Advanced (optional)** and **All recordings & details** keep less frequent controls out of the main workflow. AI models are set up once under Advanced; downloads still require an explicit action. The **Record** button at the top returns to recording controls. Detailed transcript/evidence and the old workspace remain available under Advanced.
 
 ## Install and launch
 
-1. Download `HarvestQuickTrack-2.0.1-recording.zip` from the [2.0.1 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.0.1). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
+1. Download `HarvestQuickTrack-2.1.0-recording.zip` from the [2.1.0 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.1.0). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
 2. Exit the older QuickTrack using **Exit** in its Windows tray menu. Run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Keep the bundled encoder, probe, licenses and instructions with it. The portable program is unsigned. Existing per-user Harvest settings and credentials are retained.
 3. From the connection screen choose **Record audio or screen** or **Local meeting assistant**. From the tracker choose **Recordings**, then **Local meeting assistant**. Recording/local AI do not require Harvest sign-in.
 
@@ -23,9 +33,9 @@ For a first multilingual setup, explicitly install:
 
 Small + 4B are provisional defaults, not benchmark winners. CPU profile selection does not install missing models. **Transcribe only** needs ASR but does not load an LLM. Choose trusted local executables when using runtime overrides.
 
-The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Starting with 2.0.1, available RAM is informational: the app starts the selected local model without an estimated-RAM preflight block. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. No inference API key, cloud request, online fallback or AI telemetry is used.
+The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Starting with 2.1.0, available RAM is informational: the app starts the selected local model without an estimated-RAM preflight block. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. No inference API key, cloud request, online fallback or AI telemetry is used.
 
-To continue a job previously stopped by the 2.0.0 RAM check, exit that app, launch 2.0.1, select the existing failed job and choose **Resume / generate report**. Saved transcripts and model installations are reused. The assistant window title shows the running version.
+To continue a job previously stopped by the 2.0.0 RAM check, exit that app, launch 2.1.0, select the existing failed job and choose **Resume / generate report**. Saved transcripts and model installations are reused. The assistant window title shows the running version.
 
 Sources/revisions/checksums are in [MeetingModels.cs](MeetingModels.cs). Whisper packages come from the [official whisper.cpp repository](https://huggingface.co/ggerganov/whisper.cpp); Qwen packages use the Qwen/ggml-org repositories linked in the catalog.
 
@@ -56,13 +66,13 @@ Flags identify low scores, text on low-energy audio, repetition/stock phrases, a
 
 Dictionary JSON/CSV uses `Term,Alias,Project`. Imported aliases start as suggestions. Only individually authorized terminology aliases apply automatically. Numbers, IPs, versions, ports, paths and commands remain manual. Corrections record original text, entry ID, actor, time and reason. Default product/protocol names are terminology seeds, not evidence that those products were discussed.
 
-## Reports and approved exports
+## Advanced reports and evidence (optional)
 
 Local Qwen3 uses bounded non-thinking completion and JSON schemas. Long input is mapped into bounded groups of evidence-bearing facts; reduction keeps source references and status. Deterministic checks validate quotation substrings/IDs, critical values, explicit owners/deadlines, possible future/completion confusion and changing statuses. A second local semantic check is fallible too. OCR proves only visible text, not execution or completed configuration.
 
 Document types include technical meeting report, summary, workshop, intervention, troubleshooting, action plan and follow-up email. They use a common structured template for objectives/topics, completed work, configuration, tests, issues, decisions, proposed/pending/scheduled actions and points to confirm. Email adds a greeting/closing. Descriptions are requested in French/English; exact identifiers, names, evidence and literal deadlines may retain their original language for review.
 
-In **Review & export**:
+The following applies to the optional detailed workspace. The normal recording page uses the single whole-report checkbox described above. In **Review & export**:
 
 1. Inspect every fact and supporting audio/frame. Correct description/status, owner/deadline and quotation where needed. **Accept fact** acknowledges warnings after review; **Reject fact** excludes it. Invalid IDs/quotation matches must be fixed before acceptance. Fact review rebuilds the draft, retaining previous saved versions.
 2. Read/edit the complete report. Save a draft or **Approve report** after checking language, technical values, chronology and factuality. Every fact must be accepted/rejected. Transcript changes require a new draft. Approval binds text, facts and supporting transcript version/hash.
@@ -106,7 +116,7 @@ Use Windows PowerShell `build.ps1` under your organization's script policy. Sour
 Tests use generated noise/colors and local processes emulating CLI output. They do not capture personal devices/desktop or download weights. Native runtime archive imports/version commands are separately verified. Actual model outputs, multilingual/Darija accuracy, physical routing, OCR accuracy, long sessions, hardware QSV and mixed-DPI multiple screens require validation.
 
 - Missing model: explicitly install/import the selected model and runtime; fihrIA also needs its matching projector.
-- A historical RAM error from 2.0.0 clears when you resume its job in 2.0.1. Model startup is no longer blocked by estimated RAM. If a native runtime cannot allocate memory, its actual process error is reported; a smaller model/context or fewer other applications can help.
+- A historical RAM error from 2.0.0 clears when you resume its job in 2.1.0. Model startup is no longer blocked by estimated RAM. If a native runtime cannot allocate memory, its actual process error is reported; a smaller model/context or fewer other applications can help.
 - Bad/truncated JSON: reduce chunk input or increase output within context. Invalid completions are not promoted to verified facts.
 - Quiet/missing speech: inspect original audio, lower the energy gate and create another job. Overlap, code switching, noise and Darija remain challenging.
 - Audio disconnect: capture pauses; select replacements, apply to the paused recording, then resume. Bluetooth profile changes are controlled by Windows/drivers and may alter endpoints/quality. Video-source closure/minimization stops capture.

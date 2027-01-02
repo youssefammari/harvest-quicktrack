@@ -95,7 +95,7 @@ sealed class MeetingPipeline {
                 if(check.Verdict!="supported")fact.Flags.Add("Local semantic check: "+fact.SemanticCheck);job.Progress=.82+.15*checkedFacts/Math.Max(1,facts.Count);save();
             }
             var report=new MeetingReport{JobId=job.Id,Language=job.OutputLanguage,DocumentType=job.DocumentType,Title=item.Meeting==null?null:item.Meeting.Title,Version=MeetingFiles.NextReportVersion(job),TranscriptVersion=job.TranscriptVersion,TranscriptHash=MeetingFiles.Hash(MeetingFiles.CorrectedPath(job,job.TranscriptVersion)),Facts=facts};
-            report.Text=MeetingIntelligence.Render(report,item.Meeting??new MeetingMetadata());MeetingFiles.Write(MeetingFiles.ReportPath(job,report.Version),report,true);job.ReportVersion=report.Version;
+            report.Text=MeetingIntelligence.RenderSimple(report,item.Meeting??new MeetingMetadata());MeetingFiles.Write(MeetingFiles.ReportPath(job,report.Version),report,true);job.ReportVersion=report.Version;
             MeetingFiles.Write(MeetingFiles.Inside(job.Folder,"facts-v"+report.Version.ToString("D4")+".json"),facts,true);
             job.State="Completed";job.Stage="Draft ready for human review";job.Progress=1;job.Finished=DateTimeOffset.Now.ToString("o");job.EstimatedRemainingSeconds=0;save();
         }finally{job.ElapsedSeconds=prior+watch.Elapsed.TotalSeconds;OneJob.Release();}

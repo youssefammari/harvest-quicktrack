@@ -31,8 +31,8 @@ partial class Desktop {
             if(job.State=="Processing"){job.State="Paused";job.Stage="Interrupted; resume from the last saved segment";}
         }
         if(s.Dictionary.Count==0)foreach(string term in MeetingDictionary.Defaults)s.Dictionary.Add(new DictionaryEntry{Term=term,Alias=term});
-        Bind("AssistantOpen",OpenAssistant);Bind("AssistantSetup",OpenAssistant);
-        var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};timer.Tick+=(o,e)=>{if(assistantJobs!=null)assistantJobs.Items.Refresh();UpdateAssistantStatus();ProcessAssistantQueue();};timer.Start();
+        Bind("AssistantOpen",()=>{SaveSimpleDraft();OpenAssistant();});Bind("AssistantSetup",OpenRecorder);InitSimpleMeeting();
+        var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};timer.Tick+=(o,e)=>{if(assistantJobs!=null)assistantJobs.Items.Refresh();UpdateAssistantStatus();RefreshSimpleReport();ProcessAssistantQueue();};timer.Start();
     }
     Window LocalWindow(string title,double width=1000,double height=720){return new Window{Title=title,Owner=w,Width=Math.Min(width,SystemParameters.WorkArea.Width-30),Height=Math.Min(height,SystemParameters.WorkArea.Height-30),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brushes.WhiteSmoke,Foreground=Brushes.Black,FontFamily=new FontFamily("Segoe UI"),FontSize=13,ResizeMode=ResizeMode.CanResize};}
     static Button ActionButton(Panel panel,string title,Action action){var button=new Button{Content=title,Margin=new Thickness(3),Padding=new Thickness(9,5,9,5),MinHeight=30};button.Click+=(o,e)=>action();panel.Children.Add(button);return button;}

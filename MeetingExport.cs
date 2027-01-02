@@ -15,12 +15,12 @@ static class MeetingExport {
     internal static void RequireApproval(MeetingReport report,MeetingJob job){
         if(!MeetingFiles.Approved(report)||report.TranscriptVersion!=job.TranscriptVersion)throw new Problem("Review the current transcript/report and approve this report before exporting.");
         if(String.IsNullOrEmpty(report.TranscriptHash)||report.TranscriptHash!=MeetingFiles.Hash(MeetingFiles.CorrectedPath(job,job.TranscriptVersion)))throw new Problem("The supporting transcript changed. Generate and approve a new report.");
-        if(report.Facts.Any(f=>f.Review!="Accepted"&&f.Review!="Rejected"))throw new Problem("Accept or reject every extracted fact before exporting.");
+        if(report.ReviewMethod!="Whole report"&&report.Facts.Any(f=>f.Review!="Accepted"&&f.Review!="Rejected"))throw new Problem("Review the report on the recording page, or accept/reject the individual facts in the advanced view.");
     }
     internal static void Save(string path,MeetingReport report,MeetingJob job,bool appendix){
         RequireApproval(report,job);string text=report.Text+(appendix?MeetingIntelligence.EvidenceAppendix(report):"");string ext=Path.GetExtension(path).ToLowerInvariant(),temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
-            if(ext==".docx")Docx(temp,text);else if(ext==".pdf")Pdf(temp,text);else if(ext==".json")File.WriteAllText(temp,MeetingFiles.Json.Serialize(new{report.JobId,report.Language,report.DocumentType,report.Title,report.State,report.Text,report.Version,report.TranscriptVersion,report.ApprovedAt,OriginalEvidenceIncluded=appendix,Facts=report.Facts.Where(f=>f.Review=="Accepted").Select(f=>new{f.Id,f.Category,f.Description,f.Status,f.Owner,f.Deadline,f.Review,Evidence=f.Evidence.Select(e=>new{e.SegmentId,e.SourceType,e.Start,e.End,Quote=appendix?e.Quote:null})})}),MeetingFiles.Utf8);
+            if(ext==".docx")Docx(temp,text);else if(ext==".pdf")Pdf(temp,text);else if(ext==".json")File.WriteAllText(temp,MeetingFiles.Json.Serialize(new{report.JobId,report.Language,report.DocumentType,report.Title,report.State,report.Text,report.Version,report.TranscriptVersion,report.ApprovedAt,report.ReviewMethod,OriginalEvidenceIncluded=appendix,Facts=report.Facts.Where(f=>report.ReviewMethod=="Whole report"?f.Review!="Rejected":f.Review=="Accepted").Select(f=>new{f.Id,f.Category,f.Description,f.Status,f.Owner,f.Deadline,f.Review,Evidence=f.Evidence.Select(e=>new{e.SegmentId,e.SourceType,e.Start,e.End,Quote=appendix?e.Quote:null})})}),MeetingFiles.Utf8);
             else if(ext==".txt"||ext==".md")File.WriteAllText(temp,text,MeetingFiles.Utf8);else throw new Problem("Choose DOCX, PDF, Markdown, TXT or JSON.");
             if(File.Exists(path))File.Replace(temp,path,null);else File.Move(temp,path);
         }finally{if(File.Exists(temp))File.Delete(temp);}

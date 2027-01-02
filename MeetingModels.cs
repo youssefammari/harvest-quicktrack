@@ -71,7 +71,7 @@ static class MeetingModels {
         string destination=Path.Combine(settings.ModelFolder,package.File),part=destination+"."+Guid.NewGuid().ToString("N")+".part";
         try{
             using(var http=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false}){Timeout=Timeout.InfiniteTimeSpan}){
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.0.1");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.1.0");
                 Uri uri=new Uri(package.Url);HttpResponseMessage response=null;
                 for(int i=0;i<12;i++){
                     if(uri.Scheme!="https")throw new Problem("A package download redirected away from HTTPS.");

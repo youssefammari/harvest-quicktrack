@@ -9,6 +9,7 @@ partial class Desktop {
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr handle,int id);
     void Reveal(){w.Show();w.Activate();Fit();}
     async void Exit(){
+        try{SaveSimpleDraft();}catch{Notice("Your report edits could not be saved. Check local storage before exiting.");return;}
         if(busy||recordOperation){Notice("Wait for the current operation to finish.");return;}
         if(recording!=null){if(!Confirm("Stop and save the current recording before exiting?"))return;await StopRecordingAsync();}
         exiting=true;await StopAssistant();if(!RecordingActive)w.Close();else exiting=false;

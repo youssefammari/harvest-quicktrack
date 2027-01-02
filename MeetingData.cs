@@ -78,6 +78,7 @@ sealed class MeetingFact {
     public override string ToString(){return Review+" · "+Category+" · "+Description;}
 }
 sealed class MeetingReport {
+    public string ReviewMethod;
     public string TranscriptHash;
     public string JobId,Language,DocumentType,Title,Created=DateTimeOffset.Now.ToString("o"),State="Draft",Text,ApprovalHash,ApprovedAt;
     public int Version,TranscriptVersion;
@@ -141,7 +142,10 @@ static class MeetingFiles {
         Write(CorrectedPath(job,copy.Version),copy,true);job.TranscriptVersion=copy.Version;return copy;
     }
     internal static int NextReportVersion(MeetingJob job){int version=job.ReportVersion+1;while(File.Exists(ReportPath(job,version)))version++;return version;}
-    internal static string ApprovalDigest(MeetingReport report){return HashText(Json.Serialize(new{report.Text,report.Language,report.DocumentType,report.Title,report.TranscriptHash,report.TranscriptVersion,report.Facts}));}
+    internal static string ApprovalDigest(MeetingReport report){
+        if(!String.IsNullOrEmpty(report.ReviewMethod))return HashText(Json.Serialize(new{report.Text,report.Language,report.DocumentType,report.Title,report.TranscriptHash,report.TranscriptVersion,report.Facts,report.ReviewMethod}));
+        return HashText(Json.Serialize(new{report.Text,report.Language,report.DocumentType,report.Title,report.TranscriptHash,report.TranscriptVersion,report.Facts}));
+    }
     internal static bool Approved(MeetingReport report){return report.State=="Approved" && report.ApprovalHash==ApprovalDigest(report);}
 }
 sealed class LocalHardware {

@@ -24,6 +24,8 @@ The implementation extends the Windows x64 C#/.NET Framework WPF application. Ex
 
 ## UI, integrations and validation
 
+`SimpleMeetingView.cs` provides the default recording-page selector/import, generation/progress, editable report and Word/PDF export flow. One explicit whole-report review acknowledgement replaces individual-fact acceptance in the default workflow. The review method is recorded and approval remains bound to report/facts/transcript hash/version. Individual evidence review states are preserved. Older approval digests remain readable. Transcript changes invalidate export and direct a report refresh. Draft edits are versioned before selection changes/exit, and model work disables editing until completion.
+
 `MeetingView.cs` supplies queue/history, transcript edit/search/playback, fact/report review, dictionary, model manager and export controls. Calendar Record Meeting prepares metadata without capture. Invitees do not become confirmed attendees automatically. Reviewed recording time enters the existing Harvest queue with recording receipts/duplicate checks; only normal reviewed time-entry fields leave the machine. Outlook export displays a draft without sending it. ClickUp/MoulSot execution and AV1 are not enabled.
 
 `MeetingExport.cs` writes approved DOCX/OpenXML, rendered-page PDF, Markdown, text and JSON locally. Original quotations are optional in exported appendices. `MeetingBenchmark.cs` accepts authorized corpus manifests, existing hypotheses or installed-model runs and writes explicit reference/annotation metrics and measured CPU pipeline resources. CLI GPU/UI measurements remain unavailable.

@@ -1,12 +1,12 @@
-# Harvest QuickTrack 2.0.1 preview
+# Harvest QuickTrack 2.1.0 preview
 
 Adds a local meeting assistant to the existing Windows Harvest agent: offline ASR, versioned transcript editing, structured French/English report drafts, evidence review, approved document exports, optional OCR, model management and local benchmarks. Recorder improvements include pause/resume, synchronized source sidecars, quality profiles, device replacement while paused, custom areas/preview, hotkeys, storage guards and partial recovery. Exactly two recording modes remain: Audio Recording and Screen & Audio Recording.
 
-[Download 2.0.1 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.0.1/HarvestQuickTrack-2.0.1-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
+[Download 2.1.0 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.1.0/HarvestQuickTrack-2.1.0-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
 
-Version 2.0.1 removes the hard available-RAM preflight restriction. Existing jobs stopped by the old check can resume from their saved transcripts with the selected model. The meeting assistant window title now identifies the running version.
+Version 2.1.0 puts recording and reports on one page: **select a recording → Generate report → read/edit → tick “I have checked this report” → Save Word or Save PDF**. Device options, model setup, transcript/evidence tools and detailed history are under optional sections. Existing models, recordings and transcripts are reused, and the RAM preflight block remains removed.
 
-Extract the complete ZIP, exit the older QuickTrack from its tray menu and run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Open **Local meeting assistant → Model manager** to explicitly download/import the local runtimes/models. No model weights are bundled or downloaded automatically. Then record/import, queue processing, review transcript/facts, approve and export. See `START-HERE.txt` in the bundle.
+Extract the complete ZIP, exit the older QuickTrack from its tray menu and run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Open **Record & report**. Existing models are reused; first-time model setup is under **Advanced (optional) → AI setup & model settings**. Select a recording, generate, read/edit, check the report and save Word/PDF. No model weights are bundled or downloaded automatically. See `START-HERE.txt` in the bundle.
 
 AI is a preview: real multilingual/Darija accuracy and physical audio/headset behavior remain unverified. The application builds and automated codec/workflow tests pass; tests use synthetic content and local CLI test processes, not model-quality measurements. Optional ClickUp, MoulSot and AV1 execution are not enabled. The portable app is unsigned. Existing Harvest time tracking, bulk calendar modification/removal and multi-date manual time remain available.
 

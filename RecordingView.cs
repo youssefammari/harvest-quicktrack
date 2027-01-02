@@ -25,7 +25,7 @@ partial class Desktop {
             item.State=saved?"Completed":"Interrupted";item.Error=saved?null:"QuickTrack closed before saving. Intermediate files remain in the recording folder.";
         }
         recordMode=Find<ComboBox>("RecordMode");recordOutput=Find<ComboBox>("RecordOutput");recordInput=Find<ComboBox>("RecordInput");recordTarget=Find<ComboBox>("RecordTarget");
-        Find<ScrollViewer>("RecorderScroll").MaxHeight=Math.Max(160,Math.Min(490,SystemParameters.WorkArea.Height-190));
+        Find<ScrollViewer>("RecorderScroll").MaxHeight=Math.Max(160,Math.Min(800,SystemParameters.WorkArea.Height-160));
         recordMode.ItemsSource=RecordingProfile.Modes.Select(RecordingProfile.Name).ToList();recordSystem=s.Recording.SystemAudio;recordMic=s.Recording.Microphone;
         recordLoading=true;recordMode.SelectedIndex=(int)s.Recording.Mode;recordLoading=false;
         recordMode.SelectionChanged+=(o,e)=>RecordModeChanged();
@@ -52,7 +52,7 @@ partial class Desktop {
     void OpenRecorder(){
         if(busy)return;Page("RecorderPanel");
         Box("RecordEncoderPath").Text=s.Recording.EncoderPath??"";Box("RecordFolderPath").Text=s.Recording.Folder??"";
-        if(!RecordingActive)LoadRecordingDevices();RecordModeChanged();DrawRecordingHistory();UpdateRecordingStatus();
+        if(!RecordingActive)LoadRecordingDevices();RecordModeChanged();DrawRecordingHistory();UpdateRecordingStatus();RefreshSimpleRecordings();
     }
     void LoadRecordingDevices(){
         if(RecordingActive)return;
@@ -123,7 +123,7 @@ partial class Desktop {
         UpdateRecordingStatus();
         try{await current.Stop();Notice("Saved "+Path.GetFileName(current.Item.File)+".");}
         catch(Exception){Notice(current.Item.Error??"The recording could not be saved. Intermediate files remain in its folder.");}
-        finally{recording=null;recordOperation=false;try{Persist();}catch{Notice("Recording finished, but its history could not be saved. Check the recording folder.");}RecordModeChanged();UpdateRecordingStatus();DrawRecordingHistory();}
+        finally{recording=null;recordOperation=false;try{Persist();}catch{Notice("Recording finished, but its history could not be saved. Check the recording folder.");}RecordModeChanged();UpdateRecordingStatus();DrawRecordingHistory();RefreshSimpleRecordings(current.Item.Id);}
     }
     void UpdateRecordingStatus(){
         if(recording!=null && !recordOperation && recording.CaptureFailed&&!recordFailureShown){RecordingFailed();return;}
@@ -167,7 +167,7 @@ partial class Desktop {
             };buttons.Children.Add(remove);row.Children.Add(buttons);panel.Children.Add(row);
             var more=new WrapPanel();row.Children.Add(more);ActionButton(more,"Details / Add time",()=>EditMeetingMetadata(item));
             if(item.State=="Completed"){
-                ActionButton(more,"Transcript / report",()=>{OpenAssistant();assistantRecord.SelectedItem=item;});
+                ActionButton(more,"Detailed review",()=>{OpenAssistant();assistantRecord.SelectedItem=item;});
                 if(item.Mode==RecordingMode.ScreenAndAudio)ActionButton(more,"Export MP4 copy",()=>AssistantAsync(async()=>{var dialog=new SaveFileDialog{Title="Optional H.264/AAC MP4 copy",Filter="MP4 copy|*.mp4",FileName=Path.GetFileNameWithoutExtension(item.File)};if(dialog.ShowDialog(w)!=true)return;if(String.Equals(Path.GetFullPath(dialog.FileName),Path.GetFullPath(item.File),StringComparison.OrdinalIgnoreCase))throw new Problem("Choose a separate MP4 destination.");string temp=dialog.FileName+".saving.mp4";try{await LocalProcess.Run(RecordingProfile.FindEncoder(s.Recording.EncoderPath),new[]{"-hide_banner","-loglevel","error","-nostdin","-y","-i",item.File,"-c:v","libx264","-preset","veryfast","-crf","24","-c:a","aac","-b:a","128k","-movflags","+faststart",temp},CancellationToken.None);if(File.Exists(dialog.FileName))File.Replace(temp,dialog.FileName,null);else File.Move(temp,dialog.FileName);}finally{if(File.Exists(temp))File.Delete(temp);}Notice("Saved optional MP4 copy.");}));
             }else if(!RecordingActive&&Directory.Exists(item.WorkFolder))ActionButton(more,"Recover partial",()=>AssistantAsync(async()=>{recordOperation=true;UpdateRecordingStatus();try{await RecorderTools.Recover(item,RecordingProfile.FindEncoder(s.Recording.EncoderPath));Persist();}finally{recordOperation=false;UpdateRecordingStatus();DrawRecordingHistory();}}));
         }
@@ -180,7 +180,7 @@ partial class Desktop {
         trayScreen=(Forms.ToolStripMenuItem)menu.Items.Add("Screen & Audio Recording",null,(o,e)=>{Reveal();OpenRecorder();if(!RecordingActive){recordMode.SelectedIndex=1;StartRecording();}});
         trayRecordStop=(Forms.ToolStripMenuItem)menu.Items.Add("Stop and save recording",null,(o,e)=>StopRecording());
         trayRecordPause=(Forms.ToolStripMenuItem)menu.Items.Add("Pause recording",null,(o,e)=>ToggleRecordingPause());
-        menu.Items.Add("AI processing queue",null,(o,e)=>{Reveal();OpenAssistant();});menu.Items.Add("Recorder preferences",null,(o,e)=>{Reveal();AssistantAction(ShowRecorderTools);});menu.Items.Add("Recordings folder",null,(o,e)=>OpenRecordingPath(s.Recording.Folder));
+        menu.Items.Add("Recordings & reports",null,(o,e)=>{Reveal();OpenRecorder();});menu.Items.Add("Recorder preferences",null,(o,e)=>{Reveal();AssistantAction(ShowRecorderTools);});menu.Items.Add("Recordings folder",null,(o,e)=>OpenRecordingPath(s.Recording.Folder));
         menu.Items.Add("Recording history",null,(o,e)=>{Reveal();OpenRecorder();});menu.Items.Add(new Forms.ToolStripSeparator());UpdateRecordingStatus();
     }
 }

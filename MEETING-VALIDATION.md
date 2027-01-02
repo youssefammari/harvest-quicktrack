@@ -1,8 +1,11 @@
-# 2.0.1 preview validation
+# 2.1.0 preview validation
 
-Application and test builds use the Windows x64 .NET Framework64 C# compiler, WPF and System.Management. The full local regression suite passed **388 assertions**, including existing Harvest/Outlook/calendar/under-eight-hour behavior and the new recorder/assistant paths. The published workflow repeats the suite on Windows and attaches its actual `validation.txt` result to the release.
+Application and test builds use the Windows x64 .NET Framework64 C# compiler, WPF and System.Management. The full local regression suite passed **400 assertions**, including existing Harvest/Outlook/calendar/under-eight-hour behavior and the recorder/assistant paths. The published workflow repeats the suite on Windows and attaches its actual `validation.txt` result to the release.
 
 ## Automated scope
+
+- The single-page workflow loads a saved report on the recording page, exposes generation/import, enables Word/PDF with one explicit review checkbox, invalidates acknowledgement after editing, versions drafts and directs stale reports to regeneration. Whole-report approval is tested without changing individual evidence review states. Approval binds the review method; JSON includes non-rejected facts. Simple report rendering preserves proposal status while excluding internal IDs/review rows/rejected facts.
+- An additional focused layout check passed: the Word/PDF controls are outside the scroll area and remain inside the visible page. The combined release CI runs this with the regression suite.
 
 - The 2.0.1 RAM restriction removal is covered by an end-to-end ASR/report job with model-size metadata larger than physical memory. It reaches both adapters and completes without a memory preflight refusal. Missing and changed model files remain rejected. Existing-transcript resume still avoids repeating ASR.
 

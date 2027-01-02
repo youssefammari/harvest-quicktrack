@@ -1,4 +1,12 @@
-# QuickTrack 2.0.1 — Remove the RAM preflight restriction
+# QuickTrack 2.1.0 — Simple recording and report page
+
+Record, choose/import a recording, generate its report, read/edit and save Word/PDF on the same page. Existing recordings, models and transcript checkpoints are reused. Progress and retry/cancel are inline; device/settings/history and detailed transcript/evidence tools move into optional sections.
+
+The normal export flow now uses one explicit “I have checked this report” checkbox. Individual fact approval is optional. Whole-report approval is recorded separately and does not claim individual evidence was reviewed. Transcript/version/hash integrity checks remain in place. New reports use essential readable sections and preserve proposed/pending/completed statuses, without internal fact IDs or repeated review rows in the main text. Existing edited reports are preserved. The RAM preflight block remains removed.
+
+Exit the older QuickTrack from its tray menu, extract the 2.1.0 ZIP and run HarvestQuickTrack.exe. Open Record & report, select your recording, and click Generate report. If a report was based on an older transcript, this updates it using the saved corrected transcript.
+
+## Previous version 2.0.1 — Remove the RAM preflight restriction
 
 ASR, chunk reprocessing and report generation now attempt the selected local model without blocking on an estimated available-RAM threshold. RAM display and runtime resource statistics remain informational. Model-file integrity checks and cancel/pause/resume continue to work.
 
