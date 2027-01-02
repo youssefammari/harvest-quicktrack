@@ -1,10 +1,10 @@
-# Harvest QuickTrack 2.1.0 preview
+# Harvest QuickTrack 2.2.0 preview
 
 Adds a local meeting assistant to the existing Windows Harvest agent: offline ASR, versioned transcript editing, structured French/English report drafts, evidence review, approved document exports, optional OCR, model management and local benchmarks. Recorder improvements include pause/resume, synchronized source sidecars, quality profiles, device replacement while paused, custom areas/preview, hotkeys, storage guards and partial recovery. Exactly two recording modes remain: Audio Recording and Screen & Audio Recording.
 
-[Download 2.1.0 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.1.0/HarvestQuickTrack-2.1.0-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
+[Download 2.2.0 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.2.0/HarvestQuickTrack-2.2.0-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
 
-Version 2.1.0 puts recording and reports on one page: **select a recording → Generate report → read/edit → tick “I have checked this report” → Save Word or Save PDF**. Device options, model setup, transcript/evidence tools and detailed history are under optional sections. Existing models, recordings and transcripts are reused, and the RAM preflight block remains removed.
+Version 2.2.0 keeps the local report model loaded, groups evidence checks, and transcribes multiple speech clips per Whisper process. CPU tuning runs automatically on longer jobs and remembers the measured settings. Select a recording and click **Generate report** to use it.
 
 Extract the complete ZIP, exit the older QuickTrack from its tray menu and run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Open **Record & report**. Existing models are reused; first-time model setup is under **Advanced (optional) → AI setup & model settings**. Select a recording, generate, read/edit, check the report and save Word/PDF. No model weights are bundled or downloaded automatically. See `START-HERE.txt` in the bundle.
 

@@ -32,7 +32,7 @@ static class MeetingTests {
         if(args.Contains("--meeting-wait")){File.WriteAllText(args.Last(),Process.GetCurrentProcess().Id.ToString());Thread.Sleep(30000);return 0;}
         if(args.Contains("-ojf")){
             if(!args.Contains("-ng")||args[Array.IndexOf(args,"-l")+1]!="auto")return 9;
-            File.WriteAllText(args[Array.IndexOf(args,"-of")+1]+".json","{\"result\":{\"language\":\"fr\"},\"transcription\":[{\"text\":\"Réunion synthétique SSH\",\"offsets\":{\"from\":0,\"to\":800},\"tokens\":[{\"text\":\"SSH\",\"p\":0.42}]}]}",MeetingFiles.Utf8);return 0;
+            foreach(int n in Enumerable.Range(0,args.Length-1).Where(n=>args[n]=="-of"))File.WriteAllText(args[n+1]+".json","{\"result\":{\"language\":\"fr\"},\"transcription\":[{\"text\":\"Réunion synthétique SSH\",\"offsets\":{\"from\":0,\"to\":800},\"tokens\":[{\"text\":\"SSH\",\"p\":0.42}]}]}",MeetingFiles.Utf8);return 0;
         }
         if(args.Contains("--json-schema-file")){
             string prompt=File.ReadAllText(args[Array.IndexOf(args,"--file")+1],Encoding.UTF8);
@@ -70,17 +70,45 @@ static class MeetingTests {
         var silent=MeetingBenchmark.Score(new BenchmarkCase{Id="silence"},"",new TranscriptDocument{Segments=new List<TranscriptSegment>{new TranscriptSegment{Text="invented speech"}}},null);Tests.Assert(silent.Wer==null&&silent.HallucinatedSegments==1,"empty-reference hallucinations are counted without fabricated WER denominator");
         var csv=MeetingBenchmark.ReadCsv("Term,Alias,Project\r\n\"Beyond,Trust\",\"beyond \"\"trust\"\"\",\"A\nB\"\r\n");Tests.Assert(csv.Count==2&&csv[1][0]=="Beyond,Trust"&&csv[1][1]=="beyond \"trust\""&&csv[1][2]=="A\nB","dictionary CSV handles quoted commas, quotes and multiline fields");
         var pick=new Pick{P=new Named{id=4,name="P"},T=new Named{id=7,name="T"}};var workspace=new Workspace{Picks=new List<Pick>{pick}};var recording=new RecordingItem{Id="meeting-id",Seconds=60};var change=RecorderTools.AddTime(workspace,recording,pick,DateTime.Today,"1","reviewed notes");workspace.Queue.Add(change);Reject(()=>RecorderTools.AddTime(workspace,recording,pick,DateTime.Today,"2","different notes"),"recording receipt blocks repeated pending time despite changed notes or duration");workspace.Queue.Clear();workspace.RecordImport(change,new Entry{id=77});Reject(()=>RecorderTools.AddTime(workspace,recording,pick,DateTime.Today,"2","different notes"),"acknowledged recording receipt prevents duplicate Harvest additions");Tests.Assert(workspace.Local==null,"adding reviewed recording time never starts a Harvest timer");
-        await Adapters(root,aiSettings);await Pipeline(root);await ResumeCheckpoint(root);await RecoveryAndSwitch(root);await ModelImports(root);Exports(root);SimpleExports(root);BenchmarkFiles(root);
+        await Adapters(root,aiSettings);await TunedRequests(root);await Pipeline(root);await ResumeCheckpoint(root);await RecoveryAndSwitch(root);await ModelImports(root);Exports(root);SimpleExports(root);BenchmarkFiles(root);
     }
     static async Task Adapters(string root,MeetingSettings settings){
         string exe=System.Reflection.Assembly.GetExecutingAssembly().Location;settings.WhisperPath=exe;settings.LlamaPath=exe;string modelPath=Path.Combine(root,"fake.gguf");File.WriteAllText(modelPath,"synthetic model");var model=new InstalledModel{Path=modelPath,Bytes=new FileInfo(modelPath).Length,Hash=MeetingFiles.Hash(modelPath),Backend="whisper.cpp"};
         var speech=new PreparedSpeech{Id="protocol",Source="Synthetic",Start=0,End=1,HasSpeech=true,Wave=Path.Combine(root,"unused.wav"),Json=Path.Combine(root,"adapter.json")};
         var transcript=await new WhisperAsr().Transcribe(speech,model,settings,"",CancellationToken.None,r=>{});Tests.Assert(transcript.Single().Text=="Réunion synthétique SSH"&&transcript.Single().Language=="fr","Whisper CLI adapter reads actual UTF-8 JSON from a local test process using CPU and auto language flags");
+        var other=new PreparedSpeech{Id="other",Source="Microphone",Start=4,End=5,Wave=speech.Wave,Json=Path.Combine(root,"other.json")};
+        var batchRows=new List<TranscriptSegment>();int starts=0;
+        await MeetingSpeechBatch.Batch(new List<PreparedSpeech>{speech,other},model,settings,1,(c,rows)=>batchRows.AddRange(rows),r=>starts++,CancellationToken.None);
+        Tests.Assert(starts==1&&batchRows.Count==2&&batchRows[1].Id=="other-1"&&batchRows[1].Start==4&&batchRows[1].Source=="Microphone","one Whisper invocation saves independent clip timing, source and output files");
         model.Backend="llama.cpp";var json=await new LlamaMeetingWriter().Json("Return a supported verdict.","private synthetic evidence",MeetingIntelligence.SemanticSchema,model,settings,root,CancellationToken.None,r=>{});Tests.Assert(json.Contains("supported")&&!Directory.GetFiles(root,"llm-*").Any(),"llama CLI adapter uses bounded CPU non-thinking JSON completion and removes temporary prompt/schema files");
         string pidPath=Path.Combine(root,"pid.txt");using(var cancel=new CancellationTokenSource()){
             var run=LocalProcess.Run(exe,new[]{"--meeting-wait",pidPath},cancel.Token);for(int n=0;n<200&&!File.Exists(pidPath);n++)await Task.Delay(20);if(!File.Exists(pidPath))throw new Exception("Test child did not start");int pid=Int32.Parse(File.ReadAllText(pidPath));cancel.Cancel();try{await run;throw new Exception("Cancellation ignored");}catch(OperationCanceledException){}
             bool gone=false;try{using(var process=Process.GetProcessById(pid))gone=process.HasExited;}catch(ArgumentException){gone=true;}Tests.Assert(gone,"cancel waits for the local child process to exit before freeing the AI slot");
         }
+    }
+    sealed class TestSession:IReportSession {
+        public int Calls;public bool Incomplete;
+        public Task<bool> Fits(string instructions,string data,CancellationToken token){return Task.FromResult(true);}
+        public Task<string> Complete(string instruction,string data,string schema,CancellationToken token){
+            Calls++;var result=new SemanticResult{Verdict="supported",Reason=data};
+            if(!data.StartsWith("{"))return Task.FromResult(MeetingFiles.Json.Serialize(result));
+            var groups=MeetingFiles.Json.Deserialize<Dictionary<string,string>>(data);
+            var output=groups.ToDictionary(g=>g.Key,g=>new SemanticResult{Verdict="supported",Reason=g.Value});
+            if(Incomplete)output.Remove("G2");return Task.FromResult(MeetingFiles.Json.Serialize(output));
+        }
+    }
+    static async Task TunedRequests(string root){
+        var settings=new MeetingSettings{Threads=1};var ct=CancellationToken.None;
+        foreach(bool incomplete in new[]{false,true}){
+            var session=new TestSession{Incomplete=incomplete};
+            var rows=Enumerable.Range(1,3).Select(i=>new ReportRequest<SemanticResult>{Data="claim "+i,Path=Path.Combine(root,"group-"+incomplete+i+".json")}).ToList();
+            Func<Task> run=()=>MeetingReportRequests.Run(rows,"Test",MeetingIntelligence.SemanticSchema,4,session,null,null,settings,root,MeetingReportRequests.ValidCheck,n=>{},r=>{},ct);
+            await run();int calls=session.Calls;
+            Tests.Assert(rows.All(r=>r.Result.Reason==r.Data)&& (incomplete?calls>1:calls==1),incomplete?"missing grouped verdict retries smaller requests without mixing claims":"three evidence checks share one request and retain separate verdicts");
+            await run();Tests.Assert(session.Calls==calls,"cached grouped results resume without new inference");
+        }
+        var limits=MeetingCpu.Candidates(6);Tests.Assert(limits.Max()<=6&&limits.Distinct().Count()==limits.Length,"CPU tuning honors the configured thread ceiling");
+        Tests.Assert(!MeetingReportRequests.ValidCheck(new SemanticResult{Verdict="invented",Reason="x"}),"unrecognized verification verdicts cannot pass a grouped check");
     }
     internal static short[] Noise(int seconds){var random=new Random(14);return Enumerable.Range(0,SpeechPreparation.Rate*seconds).Select(i=>(short)random.Next(-5000,5000)).ToArray();}
     static async Task Pipeline(string root){

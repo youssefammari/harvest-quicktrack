@@ -17,7 +17,7 @@ sealed class MeetingSettings {
     public string ModelFolder=Path.Combine(Store.Root,"Models"),WhisperPath,LlamaPath,TesseractPath,TessdataPath;
     public string AsrModel="whisper-small-q5",LlmModel="qwen3-4b-q4",OutputLanguage="French",DocumentType="Technical meeting report";
     public int Threads=Math.Max(1,Math.Min(8,Environment.ProcessorCount-1)),Context=4096,MaxOutputTokens=1400,SegmentSeconds=20,MaxOcrFrames=120,OcrInterval=15;
-    public bool LowPriority=true,EnableOcr,DeferDuringRecording=true;
+    public bool LowPriority=true,EnableOcr,DeferDuringRecording=true,AutoTuneThreads=true;
     public double SilenceDb=-50,MinimumTokenScore=.45;
 }
 sealed class InstalledModel {
@@ -169,12 +169,16 @@ sealed class LocalHardware {
 }
 sealed class LocalProcessResult {public string Output,Error;public long PeakBytes;public double Seconds,CpuSeconds,PeakCpuPercent;}
 static class LocalProcess {
-    internal static async Task<LocalProcessResult> Run(string executable,IEnumerable<string> arguments,CancellationToken token,bool lowPriority=true,string workingDirectory=null){
+    internal static ProcessStartInfo StartInfo(string executable,IEnumerable<string> arguments,string workingDirectory){
         if(!File.Exists(executable)||!Path.IsPathRooted(executable))throw new Problem("Select an existing local runtime executable.");
         var info=RecordingProfile.ProcessInfo(executable,arguments);if(workingDirectory!=null)info.WorkingDirectory=workingDirectory;
         info.StandardOutputEncoding=Encoding.UTF8;info.StandardErrorEncoding=Encoding.UTF8;
         foreach(var key in info.EnvironmentVariables.Keys.Cast<string>().Where(k=>k.StartsWith("LLAMA_",StringComparison.OrdinalIgnoreCase)||k.StartsWith("GGML_",StringComparison.OrdinalIgnoreCase)).ToList())info.EnvironmentVariables.Remove(key);
         info.EnvironmentVariables["HF_HUB_OFFLINE"]="1";info.EnvironmentVariables["TRANSFORMERS_OFFLINE"]="1";info.EnvironmentVariables["DO_NOT_TRACK"]="1";
+        return info;
+    }
+    internal static async Task<LocalProcessResult> Run(string executable,IEnumerable<string> arguments,CancellationToken token,bool lowPriority=true,string workingDirectory=null){
+        var info=StartInfo(executable,arguments,workingDirectory);
         var watch=Stopwatch.StartNew();
         using(var child=Process.Start(info)){
             try{if(lowPriority)child.PriorityClass=ProcessPriorityClass.BelowNormal;}catch{}

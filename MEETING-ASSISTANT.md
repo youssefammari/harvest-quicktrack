@@ -1,4 +1,4 @@
-# Local meeting assistant 2.1.0 preview
+# Local meeting assistant 2.2.0 preview
 
 This release extends the Windows Harvest agent with one recording/report page. Recording still has exactly two modes: **Audio Recording** and **Screen & Audio Recording**. AI accuracy and live device compatibility have not been validated on a reference meeting corpus.
 
@@ -14,7 +14,7 @@ Individual fact acceptance is optional in the advanced tools. The normal workflo
 
 ## Install and launch
 
-1. Download `HarvestQuickTrack-2.1.0-recording.zip` from the [2.1.0 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.1.0). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
+1. Download `HarvestQuickTrack-2.2.0-recording.zip` from the [2.2.0 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.2.0). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
 2. Exit the older QuickTrack using **Exit** in its Windows tray menu. Run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Keep the bundled encoder, probe, licenses and instructions with it. The portable program is unsigned. Existing per-user Harvest settings and credentials are retained.
 3. From the connection screen choose **Record audio or screen** or **Local meeting assistant**. From the tracker choose **Recordings**, then **Local meeting assistant**. Recording/local AI do not require Harvest sign-in.
 
@@ -33,9 +33,9 @@ For a first multilingual setup, explicitly install:
 
 Small + 4B are provisional defaults, not benchmark winners. CPU profile selection does not install missing models. **Transcribe only** needs ASR but does not load an LLM. Choose trusted local executables when using runtime overrides.
 
-The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Starting with 2.1.0, available RAM is informational: the app starts the selected local model without an estimated-RAM preflight block. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. No inference API key, cloud request, online fallback or AI telemetry is used.
+The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Starting with 2.0.1, available RAM is informational: the app starts the selected local model without an estimated-RAM preflight block. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. Local processing requires no cloud account or user-provided API key.
 
-To continue a job previously stopped by the 2.0.0 RAM check, exit that app, launch 2.1.0, select the existing failed job and choose **Resume / generate report**. Saved transcripts and model installations are reused. The assistant window title shows the running version.
+To continue a job previously stopped by the 2.0.0 RAM check, exit that app, launch 2.2.0, select the existing failed job and choose **Resume / generate report**. Saved transcripts and model installations are reused. The assistant window title shows the running version.
 
 Sources/revisions/checksums are in [MeetingModels.cs](MeetingModels.cs). Whisper packages come from the [official whisper.cpp repository](https://huggingface.co/ggerganov/whisper.cpp); Qwen packages use the Qwen/ggml-org repositories linked in the catalog.
 
@@ -116,7 +116,7 @@ Use Windows PowerShell `build.ps1` under your organization's script policy. Sour
 Tests use generated noise/colors and local processes emulating CLI output. They do not capture personal devices/desktop or download weights. Native runtime archive imports/version commands are separately verified. Actual model outputs, multilingual/Darija accuracy, physical routing, OCR accuracy, long sessions, hardware QSV and mixed-DPI multiple screens require validation.
 
 - Missing model: explicitly install/import the selected model and runtime; fihrIA also needs its matching projector.
-- A historical RAM error from 2.0.0 clears when you resume its job in 2.1.0. Model startup is no longer blocked by estimated RAM. If a native runtime cannot allocate memory, its actual process error is reported; a smaller model/context or fewer other applications can help.
+- A historical RAM error from 2.0.0 clears when you resume its job in 2.2.0. Model startup is no longer blocked by estimated RAM. If a native runtime cannot allocate memory, its actual process error is reported; a smaller model/context or fewer other applications can help.
 - Bad/truncated JSON: reduce chunk input or increase output within context. Invalid completions are not promoted to verified facts.
 - Quiet/missing speech: inspect original audio, lower the energy gate and create another job. Overlap, code switching, noise and Darija remain challenging.
 - Audio disconnect: capture pauses; select replacements, apply to the paused recording, then resume. Bluetooth profile changes are controlled by Windows/drivers and may alter endpoints/quality. Video-source closure/minimization stops capture.
@@ -127,3 +127,11 @@ Tests use generated noise/colors and local processes emulating CLI output. They 
 - Optional Intel VP9 QSV is selected only after a generated-frame capability check, with software fallback. Hardware operation is unverified here. Default VP9 is software. AV1 and automatic diarization are not enabled. OCR sampling/duplicate filtering can miss changes. Tesseract is an optional user-installed local runtime.
 
 This is a preview with no claim of perfect transcription, translation, report accuracy, attendance detection or universal crash recovery.
+
+## Faster local processing in 2.2.0
+
+QuickTrack uses an authenticated worker on the loopback address while writing a report. It loads the selected model once, reuses common prompt text, and measures grouped requests with the model tokenizer. It can extract two transcript sections or check four claims together. Each result retains its own evidence and checkpoint. Smaller requests handle incomplete grouped output. The worker releases the model at the end of the job or on cancellation.
+
+New runtime installations include the worker and CPU benchmark. On an older managed installation QuickTrack can recover both helpers from the saved, checksum-verified llama-b13808.zip in the model folder. With a custom runtime, put the matching llama-server.exe and llama-bench.exe beside llama-completion.exe. The single-request CLI remains available when the worker cannot start. Model downloads remain explicit.
+
+Whisper processes up to 48 compatible clips in one invocation, with shorter batches for long Windows paths or changes of input language. Each finished clip retains its own timing and recovery checkpoint. First-use CPU tuning compares candidates up to the configured thread ceiling on jobs with at least 24 remaining speech clips or six report sections. Whisper measures the same clip on each candidate. Qwen measures prompt and generation speeds separately. Short jobs can use previously saved settings. Clear **Measure faster CPU thread settings on long meetings** in Advanced model settings to use a fixed count.

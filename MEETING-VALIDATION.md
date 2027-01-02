@@ -1,4 +1,8 @@
-# 2.1.0 preview validation
+# 2.2.0 preview validation
+
+Synthetic regression cases cover Whisper batching and source/timestamp mapping, grouped claim-to-verdict association, partial group fallback, checkpoint reuse, invalid verdict rejection and CPU thread ceilings. The release workflow attaches its full Windows regression results. Report speed varies with the installed models, available memory, recording and CPU load.
+
+## 2.1.0 preview validation
 
 Application and test builds use the Windows x64 .NET Framework64 C# compiler, WPF and System.Management. The full local regression suite passed **400 assertions**, including existing Harvest/Outlook/calendar/under-eight-hour behavior and the recorder/assistant paths. The published workflow repeats the suite on Windows and attaches its actual `validation.txt` result to the release.
 

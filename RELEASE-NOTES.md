@@ -1,4 +1,12 @@
-# QuickTrack 2.1.0 — Simple recording and report page
+# QuickTrack 2.2.0 — Faster local meeting reports
+
+Generate report now reuses the Qwen model through the report, fits grouped requests with its tokenizer, and saves each extraction and verification result separately. Grouped outputs that hit the token limit or omit results retry in smaller groups. Whisper processes batches of speech clips and saves individual checkpoints as each output becomes available.
+
+On longer jobs the first run compares CPU thread settings within your configured limit. QuickTrack remembers the measured choice for that computer, model and runtime. See Advanced model settings to use a fixed thread count. Existing transcripts and completed analysis checkpoints can be reused.
+
+Exit the older QuickTrack from its tray menu, extract the complete ZIP and launch HarvestQuickTrack.exe. Open **Record & report**, select the recording and click **Generate report**.
+
+## QuickTrack 2.1.0 — Simple recording and report page
 
 Record, choose/import a recording, generate its report, read/edit and save Word/PDF on the same page. Existing recordings, models and transcript checkpoints are reused. Progress and retry/cancel are inline; device/settings/history and detailed transcript/evidence tools move into optional sections.
 

@@ -20,6 +20,7 @@ sealed class MeetingPipeline {
         Action save=()=>{job.ElapsedSeconds=prior+watch.Elapsed.TotalSeconds;Checkpoint(job);changed();};
         Action<string> stage=text=>{job.Stage=text;save();};
         Action<LocalProcessResult> resources=result=>{job.PeakProcessBytes=Math.Max(job.PeakProcessBytes,result.PeakBytes);job.PeakRamMb=job.PeakProcessBytes/1048576.0;job.CpuSeconds+=result.CpuSeconds;job.PeakCpuPercent=Math.Max(job.PeakCpuPercent,result.PeakCpuPercent);};
+        ReportSession session=null;
         try{
             job.State="Processing";job.Error=null;Directory.CreateDirectory(job.Folder);stage("Validating local inputs and resources");
             string inputHash=await Task.Run(()=>InputHash(item),token);
@@ -32,16 +33,21 @@ sealed class MeetingPipeline {
             long needed=(long)Math.Max(1,item.Seconds)*SpeechPreparation.Rate*4+256L*1024*1024;
             if(new DriveInfo(Path.GetPathRoot(job.Folder)).AvailableFreeSpace<needed)throw new Problem("Not enough free disk space for local audio preparation.");
             if(job.Speech.Count==0){job.Speech=await SpeechPreparation.Prepare(item,job,settings,encoder,token,stage);save();}
-            job.TotalUnits=Math.Max(1,job.Speech.Count);int done=0;
-            foreach(var chunk in job.Speech){
-                token.ThrowIfCancellationRequested();string path=MeetingFiles.Inside(job.Folder,"work/"+chunk.Id+"-segments.json");
-                if(chunk.Done&&!File.Exists(path))chunk.Done=false;
-                if(!chunk.Done){
-                    stage("Transcribing "+(++done)+" / "+job.Speech.Count+" · "+TranscriptSegment.Time(chunk.Start));
-                    var segments=chunk.HasSpeech?await asr.Transcribe(chunk,speechModel,settings,"",token,resources):new List<TranscriptSegment>();
-                    MeetingFiles.Write(path,segments);chunk.Done=true;job.CompletedUnits=job.Speech.Count(c=>c.Done);job.Progress=.1+.5*job.CompletedUnits/job.TotalUnits;
-                    double elapsed=watch.Elapsed.TotalSeconds;if(job.CompletedUnits>0)job.EstimatedRemainingSeconds=elapsed/job.CompletedUnits*(job.TotalUnits-job.CompletedUnits);save();
-                }else done++;
+            job.TotalUnits=Math.Max(1,job.Speech.Count);
+            foreach(var chunk in job.Speech)
+                if(chunk.Done&&!File.Exists(MeetingFiles.Inside(job.Folder,"work/"+chunk.Id+"-segments.json")))chunk.Done=false;
+            var pendingSpeech=job.Speech.Where(c=>!c.Done).ToList();
+            Action<PreparedSpeech,List<TranscriptSegment>> saveChunk=(chunk,segments)=>{
+                MeetingFiles.Write(MeetingFiles.Inside(job.Folder,"work/"+chunk.Id+"-segments.json"),segments);
+                chunk.Done=true;job.CompletedUnits=job.Speech.Count(c=>c.Done);job.Progress=.1+.5*job.CompletedUnits/job.TotalUnits;
+                job.EstimatedRemainingSeconds=watch.Elapsed.TotalSeconds/Math.Max(1,job.CompletedUnits)*(job.TotalUnits-job.CompletedUnits);
+                stage("Transcribed "+job.CompletedUnits+" / "+job.Speech.Count);
+            };
+            if(asr is MeetingAsr&&speechModel.Backend=="whisper.cpp"&&pendingSpeech.Count>1)
+                await MeetingSpeechBatch.Run(pendingSpeech,speechModel,settings,stage,saveChunk,resources,token);
+            else foreach(var chunk in pendingSpeech){
+                token.ThrowIfCancellationRequested();stage("Transcribing "+TranscriptSegment.Time(chunk.Start));
+                saveChunk(chunk,chunk.HasSpeech?await asr.Transcribe(chunk,speechModel,settings,"",token,resources):new List<TranscriptSegment>());
             }
             if(!File.Exists(MeetingFiles.Inside(job.Folder,"audio_regions.json")))MeetingFiles.Write(MeetingFiles.Inside(job.Folder,"audio_regions.json"),job.Speech.Select(c=>new{c.Id,c.Source,c.Start,c.End,c.Energy,c.HasSpeech}).ToArray(),true);
             // Each ASR invocation has exited and been disposed before any LLM invocation is started.
@@ -71,34 +77,52 @@ sealed class MeetingPipeline {
             string instructions=MeetingIntelligence.ExtractionInstruction(job.OutputLanguage);var chunks=MeetingIntelligence.Chunks(transcript,ocr,MeetingIntelligence.DataBudget(settings,instructions)).ToList();
             var facts=new List<MeetingFact>();int part=0;
             string analysisFolder=MeetingFiles.Inside(job.Folder,"analysis-t"+job.TranscriptVersion+"-"+reportModel.Hash.Substring(0,12)+"-"+job.OutputLanguage);Directory.CreateDirectory(analysisFolder);
-            foreach(string data in chunks){
-                token.ThrowIfCancellationRequested();stage("Extracting evidence "+(++part)+" / "+chunks.Count);string path=Path.Combine(analysisFolder,"map-"+part.ToString("D4")+"-"+MeetingFiles.HashText(instructions+data).Substring(0,16)+".json");FactExtraction extracted;
-                if(File.Exists(path))extracted=MeetingFiles.Read<FactExtraction>(path);else{
-                    string json=await writer.Json(instructions,data,MeetingIntelligence.FactSchema,reportModel,settings,analysisFolder,token,resources);
-                    extracted=MeetingFiles.Json.Deserialize<FactExtraction>(json);if(extracted==null||extracted.Facts==null)throw new Problem("Unsupported report extraction output.");MeetingFiles.Write(path,extracted,true);
+            bool attemptedSession=false;
+            Func<Task<ReportSession>> open=async ()=>{
+                if(!attemptedSession&&writer is LlamaMeetingWriter&&reportModel.Backend=="llama.cpp"){
+                    attemptedSession=true;
+                    session=await ReportSession.Open(reportModel,settings,chunks.Count>=6,stage,resources,token);
                 }
-                foreach(var fact in extracted.Facts){fact.Id="F"+(facts.Count+1).ToString("D4");MeetingIntelligence.Validate(fact,transcript,ocr);facts.Add(fact);}
-                job.Progress=.6+.22*part/Math.Max(1,chunks.Count);save();
+                return session;
+            };
+            var maps=chunks.Select(data=>new ReportRequest<FactExtraction>{Data=data,Path=Path.Combine(analysisFolder,"map-"+(++part).ToString("D4")+"-"+MeetingFiles.HashText(instructions+data).Substring(0,16)+".json")}).ToList();
+            if(maps.Any(r=>!File.Exists(r.Path)))await open();
+            await MeetingReportRequests.Run(maps,instructions,MeetingIntelligence.FactSchema,2,session,writer,reportModel,settings,analysisFolder,
+                r=>r!=null&&r.Facts!=null&&r.Facts.All(f=>f!=null&&f.Evidence!=null),done=>{
+                    job.Progress=.6+.22*done/Math.Max(1,maps.Count);stage("Extracting evidence "+done+" / "+maps.Count);
+                },resources,token,(data,result)=>result.Facts.All(f=>f.Evidence.Count>0&&f.Evidence.All(e=>e!=null&&
+                    !String.IsNullOrEmpty(e.SegmentId)&&("\n"+data).Contains("\n"+e.SegmentId+" ["))));
+            foreach(var map in maps)foreach(var fact in map.Result.Facts){
+                fact.Id="F"+(facts.Count+1).ToString("D4");MeetingIntelligence.Validate(fact,transcript,ocr);facts.Add(fact);
             }
             // Bounded reduction preserves every fact's source IDs and status; no free-form summary can discard provenance.
             facts=facts.GroupBy(f=>f.Category+"|"+f.Status+"|"+f.Description+"|"+String.Join("|",f.Evidence.Select(e=>e.SegmentId))).Select(g=>g.First()).ToList();MeetingIntelligence.Conflicts(facts);
-            int checkedFacts=0;
+            string instruction="Check whether the claim is fully supported by the quoted evidence, including negation, proposal versus completion, owner, deadline and technical values. OCR cannot prove an action was performed. Translations are allowed; assumptions are not. Return supported, unsupported or uncertain and a short reason. This check is fallible.";
+            var checks=new List<ReportRequest<SemanticResult>>();
+            var checkedFacts=new List<MeetingFact>();
             foreach(var fact in facts){
-                token.ThrowIfCancellationRequested();stage("Checking evidence "+(++checkedFacts)+" / "+facts.Count);
-                SemanticResult check;
-                string instruction="Check whether the claim is fully supported by the quoted evidence, including negation, proposal versus completion, owner, deadline and technical values. OCR cannot prove an action was performed. Translations are allowed; assumptions are not. Return supported, unsupported or uncertain and a short reason. This check is fallible.";
+                token.ThrowIfCancellationRequested();
                 string data=MeetingFiles.Json.Serialize(new{fact.Description,fact.Status,fact.Owner,fact.Deadline,fact.Evidence});
-                string semanticPath=Path.Combine(analysisFolder,"check-"+fact.Id+"-"+MeetingFiles.HashText(instruction+data).Substring(0,16)+".json");
-                if(Encoding.UTF8.GetByteCount(data)>MeetingIntelligence.DataBudget(settings,instruction)){fact.SemanticCheck="Uncertain: evidence exceeds context budget";fact.Flags.Add(fact.SemanticCheck);continue;}
-                if(File.Exists(semanticPath))check=MeetingFiles.Read<SemanticResult>(semanticPath);else{check=MeetingFiles.Json.Deserialize<SemanticResult>(await writer.Json(instruction,data,MeetingIntelligence.SemanticSchema,reportModel,settings,analysisFolder,token,resources));MeetingFiles.Write(semanticPath,check,true);}
-                if(check==null)throw new Problem("Unsupported semantic-check output.");fact.SemanticCheck=check.Verdict+": "+check.Reason;
-                if(check.Verdict!="supported")fact.Flags.Add("Local semantic check: "+fact.SemanticCheck);job.Progress=.82+.15*checkedFacts/Math.Max(1,facts.Count);save();
+                string path=Path.Combine(analysisFolder,"check-"+fact.Id+"-"+MeetingFiles.HashText(instruction+data).Substring(0,16)+".json");
+                if(!File.Exists(path)){
+                    await open();
+                    if(Encoding.UTF8.GetByteCount(data)>MeetingIntelligence.DataBudget(settings,instruction)&&(session==null||!await session.Fits(instruction,data,token))){
+                        fact.SemanticCheck="Uncertain: evidence exceeds context budget";fact.Flags.Add(fact.SemanticCheck);continue;
+                    }
+                }
+                checks.Add(new ReportRequest<SemanticResult>{Data=data,Path=path});checkedFacts.Add(fact);
+            }
+            await MeetingReportRequests.Run(checks,instruction,MeetingIntelligence.SemanticSchema,4,session,writer,reportModel,settings,analysisFolder,
+                MeetingReportRequests.ValidCheck,done=>{job.Progress=.82+.15*done/Math.Max(1,checks.Count);stage("Checking evidence "+done+" / "+checks.Count);},resources,token);
+            for(int i=0;i<checks.Count;i++){
+                var check=checks[i].Result;var fact=checkedFacts[i];fact.SemanticCheck=check.Verdict+": "+check.Reason;
+                if(check.Verdict!="supported")fact.Flags.Add("Local semantic check: "+fact.SemanticCheck);
             }
             var report=new MeetingReport{JobId=job.Id,Language=job.OutputLanguage,DocumentType=job.DocumentType,Title=item.Meeting==null?null:item.Meeting.Title,Version=MeetingFiles.NextReportVersion(job),TranscriptVersion=job.TranscriptVersion,TranscriptHash=MeetingFiles.Hash(MeetingFiles.CorrectedPath(job,job.TranscriptVersion)),Facts=facts};
             report.Text=MeetingIntelligence.RenderSimple(report,item.Meeting??new MeetingMetadata());MeetingFiles.Write(MeetingFiles.ReportPath(job,report.Version),report,true);job.ReportVersion=report.Version;
             MeetingFiles.Write(MeetingFiles.Inside(job.Folder,"facts-v"+report.Version.ToString("D4")+".json"),facts,true);
             job.State="Completed";job.Stage="Draft ready for human review";job.Progress=1;job.Finished=DateTimeOffset.Now.ToString("o");job.EstimatedRemainingSeconds=0;save();
-        }finally{job.ElapsedSeconds=prior+watch.Elapsed.TotalSeconds;OneJob.Release();}
+        }finally{try{if(session!=null)session.Dispose();}finally{job.ElapsedSeconds=prior+watch.Elapsed.TotalSeconds;OneJob.Release();}}
     }
 }
 static class LocalOcr {

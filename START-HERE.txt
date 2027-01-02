@@ -1,4 +1,4 @@
-Harvest QuickTrack 2.1.0 preview - Windows x64
+Harvest QuickTrack 2.2.0 preview - Windows x64
 
 1. Extract the complete ZIP. Exit the older app using its tray menu.
 2. Run HarvestQuickTrack.exe or Launch-QuickTrack.cmd.

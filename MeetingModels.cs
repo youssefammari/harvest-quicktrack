@@ -38,6 +38,36 @@ static class MeetingModels {
         string folder=Path.Combine(settings.ModelFolder,whisper?"whisper-runtime":"llama-runtime");
         return Path.Combine(folder,whisper?"whisper-cli.exe":"llama-completion.exe");
     }
+    internal static string ReportHelper(MeetingSettings settings,string name,CancellationToken token){
+        string directory=Path.GetDirectoryName(Runtime(settings,false));
+        string path=Path.Combine(directory,name);
+        if(File.Exists(path))return path;
+        if(!String.IsNullOrWhiteSpace(settings.LlamaPath)||!Directory.Exists(directory))return null;
+        var package=Catalog.First(p=>p.Id=="llama-runtime");
+        string archivePath=Path.Combine(settings.ModelFolder,package.File);
+        if(!File.Exists(archivePath))return null;
+        try{
+            using(var stream=File.OpenRead(archivePath)){
+                if(stream.Length!=package.Bytes)return null;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    if(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant()!=package.Hash)return null;
+                stream.Position=0;
+                using(var archive=new ZipArchive(stream,ZipArchiveMode.Read)){
+                    foreach(var entry in archive.Entries.Where(e=>e.Name=="llama-server.exe"||e.Name=="llama-bench.exe")){
+                        token.ThrowIfCancellationRequested();
+                        string dest=Path.Combine(directory,entry.Name);
+                        if(File.Exists(dest))continue;
+                        string temp=dest+"."+Guid.NewGuid().ToString("N")+".tmp";
+                        try{
+                            using(var input=entry.Open())using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write))input.CopyTo(output);
+                            File.Move(temp,dest);
+                        }finally{if(File.Exists(temp))File.Delete(temp);}
+                    }
+                }
+            }
+        }catch(IOException){return null;}catch(UnauthorizedAccessException){return null;}
+        return File.Exists(path)?path:null;
+    }
     internal static InstalledModel Selected(Workspace s,string id,string role){
         var model=s.Models.FirstOrDefault(m=>m.Id==id && m.Role==role);
         if(model==null||!File.Exists(model.Path))throw new Problem("Install or import the selected "+role+" model in Model manager.");
@@ -71,7 +101,7 @@ static class MeetingModels {
         string destination=Path.Combine(settings.ModelFolder,package.File),part=destination+"."+Guid.NewGuid().ToString("N")+".part";
         try{
             using(var http=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false}){Timeout=Timeout.InfiniteTimeSpan}){
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.1.0");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.2.0");
                 Uri uri=new Uri(package.Url);HttpResponseMessage response=null;
                 for(int i=0;i<12;i++){
                     if(uri.Scheme!="https")throw new Problem("A package download redirected away from HTTPS.");
@@ -99,7 +129,7 @@ static class MeetingModels {
                 var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long total=0;
                 foreach(var entry in archive.Entries){
                     token.ThrowIfCancellationRequested();string name=entry.Name;
-                    if(name!=package.Entry && !(package.Id=="llama-runtime"&&name=="llama-mtmd-cli.exe") && !name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && !name.StartsWith("LICENSE",StringComparison.OrdinalIgnoreCase))continue;
+                    if(name!=package.Entry && !(package.Id=="llama-runtime"&&(name=="llama-mtmd-cli.exe"||name=="llama-server.exe"||name=="llama-bench.exe")) && !name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && !name.StartsWith("LICENSE",StringComparison.OrdinalIgnoreCase))continue;
                     if(!names.Add(name)||entry.Length>300000000||total+entry.Length>700000000)throw new Problem("Unexpected runtime archive contents.");total+=entry.Length;
                     using(var input=entry.Open())using(var output=new FileStream(MeetingFiles.Inside(temporary,name),FileMode.CreateNew,FileAccess.Write))input.CopyTo(output);
                 }
