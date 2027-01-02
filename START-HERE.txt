@@ -1,4 +1,4 @@
-Harvest QuickTrack 2.0 preview - Windows x64
+Harvest QuickTrack 2.0.1 preview - Windows x64
 
 1. Extract the complete ZIP. Exit the older app using its tray menu.
 2. Run HarvestQuickTrack.exe or Launch-QuickTrack.cmd.
@@ -6,6 +6,9 @@ Harvest QuickTrack 2.0 preview - Windows x64
 4. For AI, use Model manager to explicitly install/import a Whisper runtime/model
    and a llama.cpp runtime/Qwen3 model. Transcribe only does not need Qwen3.
 5. Record/import, queue, review transcript/facts, approve, then export.
+
+The RAM preflight restriction is removed. To continue a job stopped by 2.0.0,
+select the existing failed job and click Resume / generate report.
 
 Read MEETING-ASSISTANT.md and RECORDING.md for setup and limitations.
 No model downloads happen automatically. AI accuracy requires human validation.

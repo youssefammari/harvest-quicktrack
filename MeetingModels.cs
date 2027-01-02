@@ -47,6 +47,7 @@ static class MeetingModels {
         }return model;
     }
     internal static async Task Verify(InstalledModel model,CancellationToken token){
+        if(model==null||!File.Exists(model.Path))throw new Problem("Install or import the selected local model first.");
         string hash=await Task.Run(()=>{token.ThrowIfCancellationRequested();return MeetingFiles.Hash(model.Path);},token);
         if(hash!=model.Hash)throw new Problem("The local model changed or failed its checksum. Reimport it before processing.");
         if(model.ProjectorPath!=null&&await Task.Run(()=>MeetingFiles.Hash(model.ProjectorPath),token)!=model.ProjectorHash)throw new Problem("The local audio projector failed its checksum. Reimport the matching package.");
@@ -70,7 +71,7 @@ static class MeetingModels {
         string destination=Path.Combine(settings.ModelFolder,package.File),part=destination+"."+Guid.NewGuid().ToString("N")+".part";
         try{
             using(var http=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false}){Timeout=Timeout.InfiniteTimeSpan}){
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.0.0");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("HarvestQuickTrack/2.0.1");
                 Uri uri=new Uri(package.Url);HttpResponseMessage response=null;
                 for(int i=0;i<12;i++){
                     if(uri.Scheme!="https")throw new Problem("A package download redirected away from HTTPS.");

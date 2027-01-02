@@ -1,10 +1,10 @@
-# Local meeting assistant 2.0 preview
+# Local meeting assistant 2.0.1 preview
 
 This release extends the Windows Harvest agent. Recording still has exactly two modes: **Audio Recording** and **Screen & Audio Recording**. Local processing is a separate workspace, not a third recording mode. AI accuracy and live device compatibility have not been validated on a reference meeting corpus.
 
 ## Install and launch
 
-1. Download `HarvestQuickTrack-2.0.0-recording.zip` from the [2.0 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.0.0). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
+1. Download `HarvestQuickTrack-2.0.1-recording.zip` from the [2.0.1 release](https://github.com/youssefammari/harvest-quicktrack/releases/tag/v2.0.1). Extract the entire ZIP to a stable local folder. Compare its SHA-256 with the release checksum if required by your software policy.
 2. Exit the older QuickTrack using **Exit** in its Windows tray menu. Run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Keep the bundled encoder, probe, licenses and instructions with it. The portable program is unsigned. Existing per-user Harvest settings and credentials are retained.
 3. From the connection screen choose **Record audio or screen** or **Local meeting assistant**. From the tracker choose **Recordings**, then **Local meeting assistant**. Recording/local AI do not require Harvest sign-in.
 
@@ -23,7 +23,9 @@ For a first multilingual setup, explicitly install:
 
 Small + 4B are provisional defaults, not benchmark winners. CPU profile selection does not install missing models. **Transcribe only** needs ASR but does not load an LLM. Choose trusted local executables when using runtime overrides.
 
-The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Conservative RAM guards refuse oversized jobs. Reduce model size/context or close other applications. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. No inference API key, cloud request, online fallback or AI telemetry is used.
+The manager shows installed packages, pinned versions/hashes, sizes and licenses. **Inspect hardware / memory** reads CPU, physical/logical cores, RAM, GPU names and AVX/AVX2 support. Starting with 2.0.1, available RAM is informational: the app starts the selected local model without an estimated-RAM preflight block. Threads, context, output budget, segmentation, energy threshold, priority, model folder and optional OCR paths are configurable. Files are verified before inference. No inference API key, cloud request, online fallback or AI telemetry is used.
+
+To continue a job previously stopped by the 2.0.0 RAM check, exit that app, launch 2.0.1, select the existing failed job and choose **Resume / generate report**. Saved transcripts and model installations are reused. The assistant window title shows the running version.
 
 Sources/revisions/checksums are in [MeetingModels.cs](MeetingModels.cs). Whisper packages come from the [official whisper.cpp repository](https://huggingface.co/ggerganov/whisper.cpp); Qwen packages use the Qwen/ggml-org repositories linked in the catalog.
 
@@ -104,7 +106,7 @@ Use Windows PowerShell `build.ps1` under your organization's script policy. Sour
 Tests use generated noise/colors and local processes emulating CLI output. They do not capture personal devices/desktop or download weights. Native runtime archive imports/version commands are separately verified. Actual model outputs, multilingual/Darija accuracy, physical routing, OCR accuracy, long sessions, hardware QSV and mixed-DPI multiple screens require validation.
 
 - Missing model: explicitly install/import the selected model and runtime; fihrIA also needs its matching projector.
-- RAM refusal: choose Base/1.7B, smaller context/fewer threads, or close other applications. Guards are conservative.
+- A historical RAM error from 2.0.0 clears when you resume its job in 2.0.1. Model startup is no longer blocked by estimated RAM. If a native runtime cannot allocate memory, its actual process error is reported; a smaller model/context or fewer other applications can help.
 - Bad/truncated JSON: reduce chunk input or increase output within context. Invalid completions are not promoted to verified facts.
 - Quiet/missing speech: inspect original audio, lower the energy gate and create another job. Overlap, code switching, noise and Darija remain challenging.
 - Audio disconnect: capture pauses; select replacements, apply to the paused recording, then resume. Bluetooth profile changes are controlled by Windows/drivers and may alter endpoints/quality. Video-source closure/minimization stops capture.

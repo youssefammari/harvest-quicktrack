@@ -12,7 +12,7 @@ The implementation extends the Windows x64 C#/.NET Framework WPF application. Ex
 
 `LocalProcess.Run` uses local executables, argument quoting, UTF-8 output, bounded CLI options, stripped model-download environment overrides, optional lower priority, cancellation and awaited process exit. Inference never uses HTTP. The new HTTP client exists only in the explicit package downloader.
 
-`MeetingModels.cs` pins HTTPS sources, revisions, sizes, hashes and licenses for Whisper Base/Small/Large Turbo, Qwen3 1.7B/4B/8B and experimental fihrIA model/projector pairs. Import/download verifies integrity; runtime extraction selects expected executables/DLLs and flattens paths into managed folders. Native overrides are explicit user trust decisions. Hardware information and conservative RAM guards precede model loading. Installed status does not imply benchmarked accuracy.
+`MeetingModels.cs` pins HTTPS sources, revisions, sizes, hashes and licenses for Whisper Base/Small/Large Turbo, Qwen3 1.7B/4B/8B and experimental fihrIA model/projector pairs. Import/download verifies integrity; runtime extraction selects expected executables/DLLs and flattens paths into managed folders. Native overrides are explicit user trust decisions. Hardware information is informational; model loading is attempted without an estimated available-RAM threshold. Installed status does not imply benchmarked accuracy.
 
 ## Local pipeline
 

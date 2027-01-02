@@ -27,7 +27,7 @@ sealed class MeetingPipeline {
             bool transcriptReady=job.TranscriptVersion>0&&File.Exists(MeetingFiles.Inside(job.Folder,"transcript_raw.json"))&&File.Exists(MeetingFiles.CorrectedPath(job,job.TranscriptVersion));
             if(!transcriptReady){
             string modelHash=speechModel.Hash+(speechModel.ProjectorHash??"");if(job.ModelHash!=null&&job.ModelHash!=modelHash)throw new Problem("The ASR model/projector changed. Create a new job to keep transcript provenance consistent.");job.ModelHash=modelHash;
-            await MeetingModels.Verify(speechModel,token);LocalHardware.GuardMemory(speechModel,speechModel.Backend=="fihria-mtmd"?8192:0);
+            await MeetingModels.Verify(speechModel,token);
             string provenance=MeetingFiles.Inside(job.Folder,"provenance.json");if(!File.Exists(provenance))MeetingFiles.Write(provenance,new{InputHash=job.InputHash,AsrModel=speechModel.Id,speechModel.Hash,speechModel.Revision,speechModel.License,speechModel.ProjectorHash,Settings=settings,Created=DateTimeOffset.Now.ToString("o")},true);
             long needed=(long)Math.Max(1,item.Seconds)*SpeechPreparation.Rate*4+256L*1024*1024;
             if(new DriveInfo(Path.GetPathRoot(job.Folder)).AvailableFreeSpace<needed)throw new Problem("Not enough free disk space for local audio preparation.");
@@ -67,7 +67,7 @@ sealed class MeetingPipeline {
                 if(!File.Exists(ocrPath))MeetingFiles.Write(ocrPath,ocr,true);
             }
             if(reportModel==null)throw new Problem("Install the selected local report model, or choose Transcribe only.");
-            await MeetingModels.Verify(reportModel,token);LocalHardware.GuardMemory(reportModel,settings.Context);
+            await MeetingModels.Verify(reportModel,token);
             string instructions=MeetingIntelligence.ExtractionInstruction(job.OutputLanguage);var chunks=MeetingIntelligence.Chunks(transcript,ocr,MeetingIntelligence.DataBudget(settings,instructions)).ToList();
             var facts=new List<MeetingFact>();int part=0;
             string analysisFolder=MeetingFiles.Inside(job.Folder,"analysis-t"+job.TranscriptVersion+"-"+reportModel.Hash.Substring(0,12)+"-"+job.OutputLanguage);Directory.CreateDirectory(analysisFolder);

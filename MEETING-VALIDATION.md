@@ -1,8 +1,10 @@
-# 2.0 preview validation
+# 2.0.1 preview validation
 
-Application and test builds use the Windows x64 .NET Framework64 C# compiler, WPF and System.Management. The full local regression suite passed **386 assertions**, including existing Harvest/Outlook/calendar/under-eight-hour behavior and the new recorder/assistant paths. The published workflow repeats the suite on Windows and attaches its actual `validation.txt` result to the release.
+Application and test builds use the Windows x64 .NET Framework64 C# compiler, WPF and System.Management. The full local regression suite passed **388 assertions**, including existing Harvest/Outlook/calendar/under-eight-hour behavior and the new recorder/assistant paths. The published workflow repeats the suite on Windows and attaches its actual `validation.txt` result to the release.
 
 ## Automated scope
+
+- The 2.0.1 RAM restriction removal is covered by an end-to-end ASR/report job with model-size metadata larger than physical memory. It reaches both adapters and completes without a memory preflight refusal. Missing and changed model files remain rejected. Existing-transcript resume still avoids repeating ASR.
 
 - Real FFmpeg encodes generated noise/colors into Opus-only Ogg and VP9/Opus WebM; FFprobe checks streams, timestamps and duration. No personal microphone, headphones or desktop is captured.
 - Recording clock pause intervals, source parts/device replacement while paused, source sidecar decoding, RF64 alignment/header recovery, partial/incomplete labels, storage/gain validation, two-mode UI/tray behavior and history persistence failure cleanup.

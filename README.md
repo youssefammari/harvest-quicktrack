@@ -1,8 +1,10 @@
-# Harvest QuickTrack 2.0 preview
+# Harvest QuickTrack 2.0.1 preview
 
 Adds a local meeting assistant to the existing Windows Harvest agent: offline ASR, versioned transcript editing, structured French/English report drafts, evidence review, approved document exports, optional OCR, model management and local benchmarks. Recorder improvements include pause/resume, synchronized source sidecars, quality profiles, device replacement while paused, custom areas/preview, hotkeys, storage guards and partial recovery. Exactly two recording modes remain: Audio Recording and Screen & Audio Recording.
 
-[Download 2.0 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.0.0/HarvestQuickTrack-2.0.0-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
+[Download 2.0.1 preview bundle](https://github.com/youssefammari/harvest-quicktrack/releases/download/v2.0.1/HarvestQuickTrack-2.0.1-recording.zip) · [Setup and user guide](MEETING-ASSISTANT.md) · [Validation and limits](MEETING-VALIDATION.md) · [Recording guide](RECORDING.md)
+
+Version 2.0.1 removes the hard available-RAM preflight restriction. Existing jobs stopped by the old check can resume from their saved transcripts with the selected model. The meeting assistant window title now identifies the running version.
 
 Extract the complete ZIP, exit the older QuickTrack from its tray menu and run `HarvestQuickTrack.exe` or `Launch-QuickTrack.cmd`. Open **Local meeting assistant → Model manager** to explicitly download/import the local runtimes/models. No model weights are bundled or downloaded automatically. Then record/import, queue processing, review transcript/facts, approve and export. See `START-HERE.txt` in the bundle.
 

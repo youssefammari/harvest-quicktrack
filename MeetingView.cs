@@ -46,7 +46,7 @@ partial class Desktop {
     async void AssistantAsync(Func<Task> action){try{await action();}catch(OperationCanceledException){AssistantMessage("Local operation canceled.");}catch(Problem e){AssistantMessage(e.Message);}catch(Exception){AssistantMessage("Could not complete the local operation. Check file access, runtime compatibility and available disk space.");}}
     void OpenAssistant(){
         if(assistantWindow!=null){assistantWindow.Show();assistantWindow.Activate();RefreshAssistantRecords();return;}
-        assistantWindow=LocalWindow("Harvest QuickTrack · Local meeting assistant");var root=new DockPanel{Margin=new Thickness(12)};assistantWindow.Content=root;
+        assistantWindow=LocalWindow("Harvest QuickTrack "+System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3)+" · Local meeting assistant");var root=new DockPanel{Margin=new Thickness(12)};assistantWindow.Content=root;
         var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);Label(top,"Local meeting assistant · CPU inference · drafts require human review");
         var toolbar=Row(top);ActionButton(toolbar,"Import local recording",()=>AssistantAsync(ImportMeeting));ActionButton(toolbar,"Model manager",ShowModelManager);ActionButton(toolbar,"Dictionary",()=>assistantTabs.SelectedIndex=3);ActionButton(toolbar,"Recording controls",()=>{Reveal();OpenRecorder();});
         assistantRecord=Choice(top,"Recording",s.Recordings.Cast<object>());assistantRecord.SelectionChanged+=(o,e)=>RefreshAssistantJobs();
@@ -170,7 +170,7 @@ partial class Desktop {
         chunk.LanguageOverride=language==""?"auto":language;assistantRunning=true;assistantCancellation=new CancellationTokenSource();assistantPause=true;
         await MeetingPipeline.OneJob.WaitAsync();
         try{
-            var model=MeetingModels.Selected(s,assistantJob.AsrModel,"ASR");await MeetingModels.Verify(model,assistantCancellation.Token);LocalHardware.GuardMemory(model,0);
+            var model=MeetingModels.Selected(s,assistantJob.AsrModel,"ASR");await MeetingModels.Verify(model,assistantCancellation.Token);
             var replacements=await new MeetingAsr().Transcribe(chunk,model,s.Meeting,"",assistantCancellation.Token,result=>{});
             string before=String.Join("\n",assistantTranscript.Segments.Where(x=>x.Id.StartsWith(chunk.Id+"-")).Select(x=>x.Text));assistantTranscript.Segments.RemoveAll(x=>x.Id.StartsWith(chunk.Id+"-"));assistantTranscript.Segments.AddRange(replacements);assistantTranscript.Segments=TranscriptChecks.Merge(assistantTranscript.Segments);
             assistantTranscript.Corrections.Add(new TranscriptCorrection{SegmentId=chunk.Id,Original=before,Corrected=String.Join("\n",replacements.Select(x=>x.Text)),Reason="Local ASR reprocessing; override "+chunk.LanguageOverride,Actor="User requested ASR"});assistantTranscript=MeetingFiles.NewCorrection(assistantJob,assistantTranscript);MeetingPipeline.Checkpoint(assistantJob);Persist();LoadAssistantJob(assistantJob);

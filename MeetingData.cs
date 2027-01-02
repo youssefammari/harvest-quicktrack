@@ -161,12 +161,6 @@ sealed class LocalHardware {
         try{result.FreeDisk=new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))).AvailableFreeSpace;}catch{}
         return result;
     }
-    internal static void GuardMemory(InstalledModel model,int context){
-        if(model==null||!File.Exists(model.Path))throw new Problem("Install or import the selected local model first.");
-        var current=new LocalHardware();var memory=new MemoryStatus{Length=(uint)Marshal.SizeOf(typeof(MemoryStatus))};if(GlobalMemoryStatusEx(ref memory))current.AvailableRam=memory.AvailPhys;
-        long reserve=768L*1024*1024,estimated=checked((model.Bytes+model.ProjectorBytes)*2+Math.Max(1024,context)*98304L);
-        if(current.AvailableRam>0 && (long)current.AvailableRam<estimated+reserve)throw new Problem("Not enough available RAM for this model/context. Select a smaller model or context, or close other applications.");
-    }
     public override string ToString(){return Cpu+" · "+Cores+" cores / "+Logical+" threads · "+(AvailableRam/1073741824.0).ToString("0.0")+" GB RAM free\n"+Gpu+" · "+Instructions;}
 }
 sealed class LocalProcessResult {public string Output,Error;public long PeakBytes;public double Seconds,CpuSeconds,PeakCpuPercent;}

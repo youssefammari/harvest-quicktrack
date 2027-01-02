@@ -85,10 +85,11 @@ static class MeetingTests {
     internal static short[] Noise(int seconds){var random=new Random(14);return Enumerable.Range(0,SpeechPreparation.Rate*seconds).Select(i=>(short)random.Next(-5000,5000)).ToArray();}
     static async Task Pipeline(string root){
         string folder=Path.Combine(root,"pipeline");Directory.CreateDirectory(folder);string media=Path.Combine(folder,"synthetic.wav");var noise=Noise(2);SpeechPreparation.Write(media,noise,noise.Length);
-        string modelFile=Path.Combine(folder,"model.bin");File.WriteAllText(modelFile,"synthetic test model");var model=new InstalledModel{Id="test-model",Backend="whisper.cpp",Path=modelFile,Hash=MeetingFiles.Hash(modelFile),Bytes=24};
+        string modelFile=Path.Combine(folder,"model.bin");File.WriteAllText(modelFile,"synthetic test model");var model=new InstalledModel{Id="test-model",Backend="whisper.cpp",Path=modelFile,Hash=MeetingFiles.Hash(modelFile),Bytes=1L<<40};
         var item=new RecordingItem{Id="pipeline",File=media,Seconds=2,Mode=RecordingMode.Audio,Meeting=new MeetingMetadata{Title="Synthetic meeting"}};var job=new MeetingJob{Id="job",RecordingId=item.Id,Folder=Path.Combine(folder,"job"),AsrModel=model.Id,LlmModel=model.Id,OutputLanguage="English",DocumentType="Technical meeting report"};
         var settings=new MeetingSettings{Threads=1};var speech=new TestMeetingAsr();var writer=new TestMeetingWriter{Speech=speech};var pipeline=new MeetingPipeline(speech,writer);string encoder=RecordingProfile.FindEncoder(null);
         await pipeline.Run(item,job,settings,model,model,new List<DictionaryEntry>{new DictionaryEntry{Alias="beyond trust",Term="BeyondTrust",Authorized=true}},encoder,CancellationToken.None,()=>{});
+        Tests.Assert(speech.Calls>0&&writer.Calls>0&&job.State=="Completed","ASR and report generation start without a RAM threshold even with oversized model-size metadata");
         var raw=MeetingFiles.Raw(job);var corrected=MeetingFiles.Corrected(job);var report=MeetingFiles.Report(job);string rawHash=MeetingFiles.Hash(Path.Combine(job.Folder,"transcript_raw.json"));
         Tests.Assert(job.State=="Completed"&&job.Progress==1&&raw.Segments.Count>0&&raw.Segments[0].Text.Contains("beyond trust")&&corrected.Segments[0].Text.Contains("BeyondTrust"),"real FFmpeg preparation feeds local VAD/ASR, immutable raw and separately corrected transcripts");
         Tests.Assert(report.State=="Draft"&&report.Facts.Count==1&&report.Facts[0].Status=="Proposed"&&report.Facts[0].Evidence[0].Start>=0&&report.Facts[0].SemanticCheck.StartsWith("supported"),"full local pipeline preserves proposed status, source evidence and fallible semantic check in a draft");
@@ -120,6 +121,7 @@ static class MeetingTests {
     static async Task ModelImports(string root){
         string source=Path.Combine(root,"import.bin");File.WriteAllText(source,"synthetic");var package=new ModelPackage{Id="test",Name="Test",Role="ASR",Backend="whisper.cpp",Bytes=new FileInfo(source).Length,Hash=MeetingFiles.Hash(source),File="test.bin",License="Test"};
         var installed=await MeetingModels.Import(package,source,false,new MeetingSettings{ModelFolder=Path.Combine(root,"models")},CancellationToken.None);Tests.Assert(installed.Path==source&&installed.Hash==package.Hash&&installed.Validation=="Not benchmarked","offline model import verifies integrity and makes no accuracy claim");File.AppendAllText(source,"tampered");await RejectAsync(()=>MeetingModels.Verify(installed,CancellationToken.None),"changed model files fail verification before inference");
+        await RejectAsync(()=>MeetingModels.Verify(new InstalledModel{Path=Path.Combine(root,"missing-model.bin")},CancellationToken.None),"missing local model files still produce a clear setup error without a RAM guard");
         Tests.Assert(MeetingModels.Catalog.Where(p=>p.Role!="Runtime").All(p=>p.Url.StartsWith("https://huggingface.co/")&&p.Hash.Length==64&&p.Bytes>0)&&MeetingModels.Catalog.Count(p=>p.Role=="ASR")==5,"model catalog pins multilingual Whisper and separate Darija candidates with hashes, sizes and HTTPS sources");
     }
     static void Exports(string root){

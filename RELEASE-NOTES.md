@@ -1,4 +1,12 @@
-# QuickTrack 2.0.0 — Local meeting assistant preview
+# QuickTrack 2.0.1 — Remove the RAM preflight restriction
+
+ASR, chunk reprocessing and report generation now attempt the selected local model without blocking on an estimated available-RAM threshold. RAM display and runtime resource statistics remain informational. Model-file integrity checks and cancel/pause/resume continue to work.
+
+Exit the older QuickTrack from its tray menu, extract the 2.0.1 portable ZIP and run HarvestQuickTrack.exe. Its meeting assistant title shows 2.0.1. Select the existing failed job and choose **Resume / generate report** to reuse its transcript and installed models. Native allocation failures still report the actual runtime failure.
+
+Regression coverage includes an end-to-end ASR/report job with oversized model-size metadata, plus missing/tampered model checks. This remains a local AI preview with the accuracy/hardware validation limits described below.
+
+## Previous version 2.0.0 — Local meeting assistant preview
 
 Adds local multilingual transcription and report review to the existing Harvest agent, with exactly two recording modes retained.
 
